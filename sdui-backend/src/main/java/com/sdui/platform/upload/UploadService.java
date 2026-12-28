@@ -6,19 +6,17 @@ import com.sdui.platform.config.SduiProperties;
 import com.sdui.platform.json.Jn;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
- * Stores uploaded documents per journey on local disk (replace with S3 / object storage in production).
+ * Checks uploaded documents and hands them to a DocumentStore (S4: local disk today, replaceable).
  * The file type is detected from the file's first bytes. The client's Content-Type header is ignored.
  * Not included: a malware scan. Add one before accepting real documents.
  */
@@ -27,14 +25,20 @@ public class UploadService {
 
     private static final Pattern ID = Pattern.compile("^[0-9a-fA-F-]{36}$");
 
-    private final Path root;
+    private final DocumentStore documents;
     private final long maxBytes;
     private final Set<String> allowed;
 
-    public UploadService(SduiProperties props) {
-        this.root = Path.of(props.uploads().dir()).toAbsolutePath().normalize();
+    @Autowired
+    public UploadService(SduiProperties props, DocumentStore documents) {
+        this.documents = documents;
         this.maxBytes = props.uploads().maxBytes();
         this.allowed = new HashSet<>(props.uploads().allowedTypes());
+    }
+
+    /** Local disk store (tests and callers that build the service by hand). */
+    public UploadService(SduiProperties props) {
+        this(props, new LocalDiskDocumentStore(props));
     }
 
     public ObjectNode store(String journeyId, MultipartFile file, String documentType) {
@@ -57,13 +61,11 @@ public class UploadService {
                     .put("size", (long) bytes.length)
                     .put("type", type)
                     .put("documentType", documentType == null ? "" : documentType.replaceAll("[^A-Za-z0-9_-]", "").toUpperCase());
-            Path dir = root.resolve(journeyId).normalize();
-            if (!dir.startsWith(root)) {
+            try {
+                documents.put(journeyId, id, bytes, meta);
+            } catch (IllegalArgumentException e) {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_PATH", "Invalid journey.");
             }
-            Files.createDirectories(dir);
-            Files.write(dir.resolve(id), bytes);
-            Files.writeString(dir.resolve(id + ".json"), meta.toString(), StandardCharsets.UTF_8);
             return meta;
         } catch (IOException e) {
             throw new UncheckedIOException(e);
@@ -75,15 +77,7 @@ public class UploadService {
         if (journeyId == null || fileId == null || !ID.matcher(journeyId).matches() || !ID.matcher(fileId).matches()) {
             return null;
         }
-        Path meta = root.resolve(journeyId).resolve(fileId + ".json").normalize();
-        if (!meta.startsWith(root) || !Files.isRegularFile(meta)) {
-            return null;
-        }
-        try {
-            return (ObjectNode) Jn.MAPPER.readTree(meta.toFile());
-        } catch (IOException | ClassCastException e) {
-            return null;
-        }
+        return documents.findMeta(journeyId, fileId);
     }
 
     private static String sniff(byte[] b) {
