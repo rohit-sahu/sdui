@@ -29,6 +29,10 @@ public class JourneyEvent {
     @Column(name = "detail", length = 500)
     private String detail;
 
+    /** S13 (part): X-Request-Id of the request that caused this event. Null for events outside a request. */
+    @Column(name = "correlation_id", length = 64)
+    private String correlationId;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -47,5 +51,7 @@ public class JourneyEvent {
     public String getEventType() { return eventType; }
     public String getTaskKey() { return taskKey; }
     public String getDetail() { return detail; }
+    public String getCorrelationId() { return correlationId; }
+    public void setCorrelationId(String correlationId) { this.correlationId = correlationId; }
     public Instant getCreatedAt() { return createdAt; }
 }
