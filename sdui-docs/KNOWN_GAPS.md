@@ -23,7 +23,7 @@ baseline work (section B) is done.
 |---|---|---|---|
 | A1 | "35 component types" (FEATURES, PROJECT_PLAN, ARCHITECTURE) | The registry has **34** types. | In progress |
 | A2 | For BPMN or DMN changes, running journeys keep their old version | BPMN versions are pinned, which is Flowable's standard behaviour. BPMN and DMN deploy separately here, so a running journey may evaluate the **latest DMN**. Not verified. | In progress |
-| A3 | The error summary links to every invalid field | Links only work for components whose element id matches `f-<path>`. Radio groups, checkbox groups, repeater-level errors and file fields do not match, so those links do nothing. | Open |
+| A3 | The error summary links to every invalid field | Links only work for components whose element id matches `f-<path>`. Radio groups, checkbox groups, repeater-level errors and file fields do not match, so those links do nothing. | In progress |
 | A4 | LOCAL_SETUP and TESTING give expected outputs such as `BUILD SUCCESS` | These were written without running anything. | Open |
 | A5 | The second product (`AUTO_LOAN`) proves "configuration only" | It overrides one screen and reuses the same process. It shows the mechanism, but not a product with different fields or flow. | In progress |
 
@@ -40,7 +40,7 @@ baseline work (section B) is done.
 | V7 | Flowable autoconfiguration may pull in Spring Security and secure every endpoint | P0 | Suspected | Open |
 | V8 | `JourneyFlowTest` path-traversal check (`..%2Fsecret` expecting 404) may depend on MockMvc decoding. `classpath*:` scanning may behave differently inside a fat jar. | P1 | Suspected | Open |
 | V9 | TypeScript strict-mode errors are likely on the first typecheck | P0 | Suspected | Open |
-| V10 | Frontend tests cover only validation and the rule engine. No component tests. | P1 | Confirmed | Open |
+| V10 | Frontend tests cover only validation and the rule engine. No component tests. | P1 | Confirmed | In progress |
 | V11 | `pom.xml` mixed Java 17 (`java.version`) with 21 (`maven.compiler.*`, `release`). Docs and CI said 17. | P0 | Confirmed | In progress |
 | V12 | `spring-boot.version` was overridden to 3.4.1 while the parent is 3.5.16, and it also pinned the Boot plugin. Several version properties were unused. | P1 | Confirmed | In progress |
 | V13 | `spring-boot-maven-plugin` was only in `pluginManagement`, so `mvn package` may not produce an executable jar. | P1 | Suspected | In progress |
@@ -112,7 +112,7 @@ baseline work (section B) is done.
 | F2 | The mock API has drifted from the backend: different texts, review fields and validations. It does not validate or route. | P1 | Open |
 | F3 | `progress` is static per screen, so it is wrong on the self-employed path (2 of 2 on review, 2 of 3 on business details) | P1 | Open |
 | F4 | i18n: messages are bundled in the host app and the locale is fixed. Most screen text is plain English, not keys. No backend bundles, RTL or plurals. | P1 | Open |
-| F5 | Accessibility not audited. Errors in collapsed sections or inactive tabs stay hidden. No live region for async validation. Tooltip pattern needs review. | P1 | Open |
+| F5 | Accessibility not audited. Errors in collapsed sections or inactive tabs stay hidden. No live region for async validation. Tooltip pattern needs review. | P1 | In progress |
 | F6 | Missing components: searchable select, date range, address autocomplete, camera or liveness, e-signature, payment, captcha, map, table, key-value editor, PDF preview | P2 | Open |
 | F7 | Contract attributes that are mostly unused: `style.icon`, `a11y.ariaDescription`, `a11y.role`, `events.onFocus`, `events.onClick`, `analyticsId` | P2 | Open |
 | F8 | Performance: the whole form re-renders on each change, the runtime object is rebuilt each render, repeater keys are indexes, no code splitting | P2 | Open |
@@ -122,14 +122,14 @@ baseline work (section B) is done.
 | F12 | The SDK is not publishable: private, source entry point, no build, no type declarations, no versioned release | P1 | Open |
 | F13 | Browser support is unspecified. `<dialog>`, `structuredClone` and `crypto.randomUUID` (mock) need modern browsers. | P2 | Open |
 | F14 | One sample theme only. No dark mode, no print styles. Colour contrast not checked. | P2 | Open |
-| F15 | No Storybook, visual regression, Playwright or axe | P1 | Open |
+| F15 | No Storybook, visual regression, Playwright or axe | P1 | In progress |
 
 ## G. Operations and developer experience
 
 | ID | Gap | Priority | Status |
 |---|---|---|---|
 | O1 | No Dockerfile, Compose, Kubernetes or CI in the repositories. The DEPLOYMENT.md versions are untested templates. | P0 | In progress |
-| O2 | No lint or format tooling (ESLint, Prettier, Checkstyle or Spotless), no pre-commit hooks, no `.env.example`, no LICENSE, CHANGELOG, CODEOWNERS or ADR folder | P1 | Open |
+| O2 | No lint or format tooling (ESLint, Prettier, Checkstyle or Spotless), no pre-commit hooks, no `.env.example`, no LICENSE, CHANGELOG, CODEOWNERS or ADR folder | P1 | In progress |
 | O3 | No metrics, tracing, structured logs or correlation id. Health check is basic. | P1 | In progress |
 | O4 | No retention or clean-up for journeys, uploads or Flowable history | P1 | Open |
 | O5 | Multi-instance issues: uploads need shared storage, the config cache is per instance, and `flowable.database-schema-update=true` lets every node upgrade the schema at startup | P1 | In progress |
