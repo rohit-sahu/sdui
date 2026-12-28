@@ -36,6 +36,10 @@ public class JourneyEntity {
     @Column(name = "history_json", nullable = false)
     private String historyJson;
 
+    /** B1: hash of the screen configuration bundle this journey started with. Null for journeys created before V2. */
+    @Column(name = "config_version", length = 64)
+    private String configVersion;
+
     @Version
     @Column(name = "version", nullable = false)
     private Long version;
@@ -72,4 +76,6 @@ public class JourneyEntity {
     public void setDataJson(String dataJson) { this.dataJson = dataJson; this.updatedAt = Instant.now(); }
     public String getHistoryJson() { return historyJson; }
     public void setHistoryJson(String historyJson) { this.historyJson = historyJson; this.updatedAt = Instant.now(); }
+    public String getConfigVersion() { return configVersion; }
+    public void setConfigVersion(String configVersion) { this.configVersion = configVersion; }
 }
