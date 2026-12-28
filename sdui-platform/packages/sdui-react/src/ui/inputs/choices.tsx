@@ -12,7 +12,9 @@ export function RadioGroup(p: RendererProps) {
   const dir = p.def.props?.direction ?? 'column';
   return (
     <FieldWrapper id={id} field={p} group>
-      <div className={cx('sdui-choices', `sdui-choices--${dir}`, p.def.style?.variant === 'card' && 'sdui-choices--card')} role="radiogroup">
+      {/* A3: this element carries the field id, so an error link has something to point at. Do not put aria-invalid here:
+          the focus helper looks for the first invalid control. */}
+      <div id={id} className={cx('sdui-choices', `sdui-choices--${dir}`, p.def.style?.variant === 'card' && 'sdui-choices--card')} role="radiogroup">
         {p.options.map((o, i) => {
           const oid = `${id}-${i}`;
           return (
@@ -54,10 +56,12 @@ export function CheckboxGroup(p: RendererProps) {
   const toggle = (v: unknown) => p.onChange(selected.some((s) => same(s, v)) ? selected.filter((s) => !same(s, v)) : [...selected, v]);
   return (
     <FieldWrapper id={id} field={p} group>
-      <div className={cx('sdui-choices', `sdui-choices--${p.def.props?.direction ?? 'column'}`)}>
+      {/* A3: the wrapper carries the field id, and each checkbox is marked invalid so focusing the first error works. */}
+      <div id={id} className={cx('sdui-choices', `sdui-choices--${p.def.props?.direction ?? 'column'}`)}>
         {p.options.map((o, i) => (
           <label key={i} htmlFor={`${id}-${i}`} className="sdui-choice">
             <input type="checkbox" id={`${id}-${i}`} checked={selected.some((s) => same(s, o.value))}
+              aria-invalid={p.error ? true : undefined}
               disabled={p.disabled || p.readOnly || o.disabled} onChange={() => toggle(o.value)} onBlur={p.onBlur} />
             <span>{o.label}</span>
           </label>
