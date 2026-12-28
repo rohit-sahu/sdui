@@ -12,6 +12,7 @@ import com.sdui.platform.api.Dto.StartRequest;
 import com.sdui.platform.api.Dto.SubmitRequest;
 import com.sdui.platform.api.Dto.ValidateRequest;
 import com.sdui.platform.catalog.ConfigCatalog;
+import com.sdui.platform.catalog.PinnedConfig;
 import com.sdui.platform.catalog.ProductDef;
 import com.sdui.platform.json.Jn;
 import com.sdui.platform.security.StepTokenService;
@@ -56,10 +57,12 @@ public class JourneyService {
     private final AuditService audit;
     private final UploadService uploads;
     private final Map<String, AsyncValidator> asyncValidators;
+    private final PinnedConfig pinned;
 
     public JourneyService(JourneyStore store, ConfigCatalog catalog, RuntimeService runtime, TaskService tasks,
                           ScreenSanitizer sanitizer, ServerValidator validator, StepTokenService tokens,
-                          AuditService audit, UploadService uploads, Map<String, AsyncValidator> asyncValidators) {
+                          AuditService audit, UploadService uploads, Map<String, AsyncValidator> asyncValidators,
+                          PinnedConfig pinned) {
         this.store = store;
         this.catalog = catalog;
         this.runtime = runtime;
@@ -70,6 +73,7 @@ public class JourneyService {
         this.audit = audit;
         this.uploads = uploads;
         this.asyncValidators = asyncValidators;
+        this.pinned = pinned;
     }
 
     // ------------------------------------------------------------------ start / resume
@@ -79,6 +83,7 @@ public class JourneyService {
         ProductDef product = catalog.product(req.productCode());
         String id = UUID.randomUUID().toString();
         JourneyEntity e = new JourneyEntity(id, product.code(), safe(req.channel(), "WEB"), safe(req.locale(), "en-IN"));
+        e.setConfigVersion(pinned.currentVersion());
         store.save(e);
 
         Map<String, Object> vars = new HashMap<>();
@@ -106,7 +111,7 @@ public class JourneyService {
     public JourneyResponse submit(String journeyId, String taskId, String stepToken, SubmitRequest req) {
         JourneyEntity e = store.require(journeyId);
         Task task = requireCurrentTask(e, taskId, stepToken);
-        JsonNode screen = catalog.screen(e.getProductCode(), task.getFormKey());
+        JsonNode screen = pinned.screen(e, task.getFormKey());
 
         // The action must be declared on THIS screen. "validate: false" comes from our config, never from the client.
         JsonNode action = findAction(screen, req.actionId());
@@ -146,7 +151,7 @@ public class JourneyService {
     public JourneyResponse back(String journeyId, String taskId, String stepToken) {
         JourneyEntity e = store.require(journeyId);
         Task task = requireCurrentTask(e, taskId, stepToken);
-        JsonNode meta = catalog.screen(e.getProductCode(), task.getFormKey()).path("meta");
+        JsonNode meta = pinned.screen(e, task.getFormKey()).path("meta");
         List<String> history = store.history(e);
         if (!meta.path("allowBack").asBoolean(true) || history.isEmpty()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "BACK_NOT_ALLOWED", "You cannot go back from this step.");
@@ -168,7 +173,7 @@ public class JourneyService {
     public JourneyResponse action(String journeyId, String taskId, String stepToken, String actionId) {
         JourneyEntity e = store.require(journeyId);
         Task task = requireCurrentTask(e, taskId, stepToken);
-        JsonNode action = findAction(catalog.screen(e.getProductCode(), task.getFormKey()), actionId);
+        JsonNode action = findAction(pinned.screen(e, task.getFormKey()), actionId);
         if (action == null || !"CALL_API".equals(action.path("type").asText())) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "UNKNOWN_ACTION", "This action is not available on this screen.");
         }
@@ -187,7 +192,7 @@ public class JourneyService {
             throw stale();
         }
         checkSize(data);
-        JsonNode sections = catalog.screen(e.getProductCode(), task.getFormKey()).get("sections");
+        JsonNode sections = pinned.screen(e, task.getFormKey()).get("sections");
         store.setData(e, sanitizer.apply(sections, store.data(e), data, journeyId));
     }
 
@@ -230,7 +235,7 @@ public class JourneyService {
 
     /** Screen template (product override, then shared) + journey data + a fresh step token for this task. */
     private ObjectNode buildScreen(JourneyEntity e, Task task, JsonNode data) {
-        ObjectNode screen = catalog.screen(e.getProductCode(), task.getFormKey()).deepCopy();   // never mutate the cached tree
+        ObjectNode screen = pinned.screen(e, task.getFormKey()).deepCopy();   // never mutate the cached tree
         screen.set("data", Jn.deepMerge(screen.get("data"), data));
         screen.put("taskId", task.getId());
         screen.put("stepToken", tokens.issue(e.getId(), task.getId()));
