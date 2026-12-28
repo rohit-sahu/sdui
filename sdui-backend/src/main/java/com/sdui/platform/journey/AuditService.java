@@ -1,5 +1,7 @@
 package com.sdui.platform.journey;
 
+import com.sdui.platform.config.CorrelationIdFilter;
+import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -11,7 +13,10 @@ public class AuditService {
         this.events = events;
     }
 
+    /** S13 (part): stores the correlation id of the current request, when there is one. Actor and client address need S1. */
     public void record(String journeyId, String type, String taskKey, String detail) {
-        events.save(new JourneyEvent(journeyId, type, taskKey, detail));
+        JourneyEvent event = new JourneyEvent(journeyId, type, taskKey, detail);
+        event.setCorrelationId(MDC.get(CorrelationIdFilter.MDC_KEY));
+        events.save(event);
     }
 }
