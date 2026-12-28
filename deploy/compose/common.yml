@@ -1,0 +1,45 @@
+# Common services used by every environment: the network, PostgreSQL and Vault.
+# Paths are relative to the repository root (start.sh passes --project-directory). Unverified until run once.
+networks:
+  sdui:
+
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sdui
+      POSTGRES_USER: sdui
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is not set}
+    volumes:
+      - pg:/var/lib/postgresql/data
+    networks: [sdui]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sdui -d sdui"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  vault:
+    # Check that this tag exists. Pin it and upgrade on a schedule.
+    image: hashicorp/vault:1.18
+    restart: unless-stopped
+    command: ["server"]
+    environment:
+      VAULT_ADDR: http://127.0.0.1:8200
+    volumes:
+      - ./deploy/vault/vault.hcl:/vault/config/vault.hcl:ro
+      - vault-data:/vault/data
+      - vault-logs:/vault/logs
+    networks: [sdui]
+    healthcheck:
+      # healthy = the API answers. A sealed Vault counts as answering (exit code 2), so the first start can proceed to init and unseal.
+      test: ["CMD-SHELL", "vault status >/dev/null 2>&1; [ $$? -ne 1 ]"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pg:
+  vault-data:
+  vault-logs:
