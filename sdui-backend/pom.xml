@@ -25,7 +25,7 @@
     <!-- Reserved for later gaps (B11 resilience, O7 OpenAPI). Not used by any dependency yet. -->
     <resilience4j.version>2.3.0</resilience4j.version>
     <springdoc-openapi.version>2.8.6</springdoc-openapi.version>
-    <lombok.version>1.18.36</lombok.version>
+    <lombok.version>1.18.48</lombok.version>
     <!-- V12: do NOT override spring-boot.version here. The parent manages it. -->
   </properties>
 
