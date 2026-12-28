@@ -37,7 +37,7 @@ baseline work (section B) is done.
 | V4 | No `pnpm-lock.yaml` and no Maven wrapper. Caret ranges make builds non-reproducible. | P0 | Confirmed | In progress |
 | V5 | DMN wiring: the dependency combination, whether the DMN XML parses, and whether `nextStep` reaches the gateway | P0 | Suspected | Open |
 | V6 | json-logic-java may differ from json-logic-js on `reduce`, null arithmetic (for example `null * 20`) and type coercion | P0 | Suspected | Open |
-| V7 | Flowable autoconfiguration may pull in Spring Security and secure every endpoint | P0 | Suspected | Open |
+| V7 | Flowable autoconfiguration may pull in Spring Security and secure every endpoint | P0 | Suspected | In progress |
 | V8 | `JourneyFlowTest` path-traversal check (`..%2Fsecret` expecting 404) may depend on MockMvc decoding. `classpath*:` scanning may behave differently inside a fat jar. | P1 | Suspected | Open |
 | V9 | TypeScript strict-mode errors are likely on the first typecheck | P0 | Suspected | Open |
 | V10 | Frontend tests cover only validation and the rule engine. No component tests. | P1 | Confirmed | In progress |
@@ -51,8 +51,8 @@ baseline work (section B) is done.
 
 | ID | Gap | Priority | Status |
 |---|---|---|---|
-| S1 | No authentication or authorisation. A journey id (UUID) is the only access key. | P0 | Open |
-| S2 | `GET /current` gives a fresh step token to anyone with the id. `/draft`, `/validate` and `/documents` need no token and no auth. | P0 | Open |
+| S1 | No authentication or authorisation. A journey id (UUID) is the only access key. | P0 | In progress |
+| S2 | `GET /current` gives a fresh step token to anyone with the id. `/draft`, `/validate` and `/documents` need no token and no auth. | P0 | In progress |
 | S3 | No rate limiting on journey start, `/validate` or uploads. A future `CALL_API` handler could trigger SMS or email. | P0 | In progress |
 | S4 | Uploads have no malware scan, use local disk, have no per-journey quota or cleanup, and no endpoint to retrieve a file | P0 | Open |
 | S5 | Personal data is stored in clear text in `data_json` and in upload files | P0 | Open |
@@ -65,6 +65,7 @@ baseline work (section B) is done.
 | S12 | Consent is a boolean only, with no text version, timestamp or source. A problem in regulated products. | P1 | Open |
 | S13 | The audit table has no actor, IP address or correlation id | P1 | In progress |
 | S14 | No step-up authentication (OTP) before a sensitive final submit | P1 | Open |
+| S15 | The browser app keeps access tokens in sessionStorage, readable by any script on the page. A backend-for-frontend with an httpOnly cookie would avoid that. | P1 | Open |
 
 ## D. Backend and flow
 
@@ -118,7 +119,7 @@ baseline work (section B) is done.
 | F8 | Performance: the whole form re-renders on each change, the runtime object is rebuilt each render, repeater keys are indexes, no code splitting | P2 | Open |
 | F9 | The API client has no timeouts, cancellation or retry with backoff | P1 | In progress |
 | F10 | Currency fields cannot hold decimals or negative numbers | P2 | In progress |
-| F11 | The host app has no router, no real auth integration (it only reads a `sessionStorage` token) and no unsaved-changes warning | P1 | Open |
+| F11 | The host app has no router, no real auth integration (it only reads a `sessionStorage` token) and no unsaved-changes warning | P1 | In progress |
 | F12 | The SDK is not publishable: private, source entry point, no build, no type declarations, no versioned release | P1 | Open |
 | F13 | Browser support is unspecified. `<dialog>`, `structuredClone` and `crypto.randomUUID` (mock) need modern browsers. | P2 | Open |
 | F14 | One sample theme only. No dark mode, no print styles. Colour contrast not checked. | P2 | Open |
@@ -140,6 +141,7 @@ baseline work (section B) is done.
 | O10 | No Studio, JSON Schema, publish workflow, diff, rollback, simulation mode, rule builder or DMN decision audit | P2 | Open |
 | O11 | `application-deployed.yml` sat in `src/main/` instead of `src/main/resources/`, so the stage and prod profiles loaded none of its settings. | P0 | In progress |
 | O12 | DEPLOYMENT.md told operators to run with `SPRING_PROFILES_ACTIVE=postgres`. Only `prod`, `stage` or `deployed` load `application-deployed.yml` and enable SecretGuard, so a deployment as documented would use the development secret. | P0 | In progress |
+| O13 | Keycloak runs as one node without TLS, backups, HA or monitoring in the repository. The compose file and realm are unverified. | P0 | Open |
 
 ## H. Documentation
 

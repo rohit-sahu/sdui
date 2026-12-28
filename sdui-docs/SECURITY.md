@@ -1,5 +1,7 @@
 # Security
 
+> **Update:** OIDC resource-server authentication and journey ownership now exist in the code (S1, S2, see ADR-0007), but they are unverified until CI is green and the stack has been run once with Keycloak. Gaps 1, 2 and 8 below are addressed by that change. The remaining gaps still apply.
+
 > **The baseline has no authentication or authorisation.** It is suitable for a trusted development network only.
 > Fix the P0 gaps in section 4 before any real user data enters the system.
 
