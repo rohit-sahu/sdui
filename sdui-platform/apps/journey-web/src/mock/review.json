@@ -1,0 +1,22 @@
+{
+  "screenId": "review", "version": 1, "taskId": "", "stepToken": "",
+  "title": "Review your application",
+  "progress": { "current": 2, "total": 2, "steps": ["Details", "Review"] },
+  "meta": { "allowBack": true },
+  "sections": [
+    { "id": "sum", "type": "summary", "label": "Your details",
+      "props": { "items": [
+        { "label": "Full name", "bind": "applicant.fullName" },
+        { "label": "Mobile", "bind": "applicant.mobile" },
+        { "label": "PAN", "bind": "applicant.pan", "format": "last4" },
+        { "label": "Monthly income", "bind": "applicant.monthlyIncome", "format": "currency:INR" },
+        { "label": "Loan amount", "bind": "loan.amount", "format": "currency:INR" },
+        { "label": "Tenure (months)", "bind": "loan.tenure" },
+        { "label": "Estimated EMI", "bind": "loan.emi", "format": "currency:INR" }
+      ] } }
+  ],
+  "actions": [
+    { "id": "back", "type": "BACK", "label": "Back", "variant": "secondary" },
+    { "id": "submit", "type": "SUBMIT", "label": "Submit application", "variant": "primary" }
+  ]
+}

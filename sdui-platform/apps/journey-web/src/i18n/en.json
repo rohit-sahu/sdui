@@ -1,0 +1,12 @@
+{
+  "common.ok": "OK",
+  "common.cancel": "Cancel",
+  "common.retry": "Retry",
+  "common.select": "Select…",
+  "common.edit": "Edit",
+  "error.generic": "Something went wrong. Please try again.",
+  "validation.required": "This field is required",
+  "action.submit": "Continue",
+  "action.back": "Back",
+  "action.save_draft": "Save draft"
+}

@@ -1,0 +1,84 @@
+{
+  "screenId": "personal-details", "version": 1, "taskId": "", "stepToken": "",
+  "title": { "key": "screen.personal.title", "default": "Tell us about yourself" },
+  "progress": { "current": 1, "total": 2, "steps": ["Details", "Review"] },
+  "layout": { "columns": 1 },
+  "meta": { "autosaveSec": 30, "allowBack": false },
+  "sections": [
+    { "id": "basic", "type": "card", "label": "Basic details", "props": { "columns": { "xs": 1, "md": 2 } },
+      "components": [
+        { "id": "fullName", "type": "text", "bind": "applicant.fullName", "label": "Full name", "autoComplete": "name",
+          "validations": [
+            { "rule": "required", "message": "Please enter your name" },
+            { "rule": "pattern", "value": "^[A-Za-z ]{2,60}$", "message": "Letters and spaces only" }
+          ] },
+        { "id": "dob", "type": "date", "bind": "applicant.dob", "label": "Date of birth", "required": true,
+          "props": { "maxDate": "today-18y" },
+          "validations": [
+            { "rule": "custom", "expr": { ">=": [{ "ageFrom": [{ "var": "applicant.dob" }] }, 18] }, "message": "You must be 18+" }
+          ] },
+        { "id": "mobile", "type": "phone", "bind": "applicant.mobile", "label": "Mobile", "required": true,
+          "style": { "prefix": "+91" },
+          "validations": [{ "rule": "phone", "value": "^[6-9][0-9]{9}$", "message": "Enter a valid 10-digit mobile" }] },
+        { "id": "pan", "type": "masked", "bind": "applicant.pan", "label": "PAN", "mask": "AAAAA9999A", "sensitive": true,
+          "tooltip": "Your Permanent Account Number", "required": true,
+          "validations": [{ "rule": "async", "ref": "pan-verify", "message": "PAN could not be verified" }] },
+        { "id": "country", "type": "dropdown", "bind": "applicant.address.country", "label": "Country", "required": true,
+          "dataSource": { "type": "static", "options": [{ "value": "IN", "label": "India" }, { "value": "US", "label": "USA" }] } },
+        { "id": "state", "type": "dropdown", "bind": "applicant.address.state", "label": "State", "required": true,
+          "dependsOn": ["applicant.address.country"],
+          "enabledWhen": { "!!": [{ "var": "applicant.address.country" }] },
+          "dataSource": { "type": "api", "ref": "states", "params": { "country": { "var": "applicant.address.country" } } } }
+      ] },
+    { "id": "employment", "type": "card", "label": "Employment", "props": { "columns": { "xs": 1, "md": 2 } },
+      "components": [
+        { "id": "empType", "type": "radio", "bind": "applicant.employmentType", "label": "Employment type", "required": true,
+          "style": { "variant": "card" }, "props": { "direction": "row" }, "layout": { "newRow": true },
+          "dataSource": { "type": "static", "options": [
+            { "value": "SALARIED", "label": "Salaried", "description": "Monthly salary" },
+            { "value": "SELF_EMPLOYED", "label": "Self-employed", "description": "Business / professional" }
+          ] } },
+        { "id": "company", "type": "text", "bind": "applicant.companyName", "label": "Company name", "clearWhenHidden": true,
+          "visibleWhen": { "==": [{ "var": "applicant.employmentType" }, "SALARIED"] }, "required": true },
+        { "id": "income", "type": "currency", "bind": "applicant.monthlyIncome", "label": "Monthly income", "required": true,
+          "validations": [{ "rule": "min", "value": 15000, "message": "Minimum income is ₹15,000" }] }
+      ] },
+    { "id": "loan", "type": "card", "label": "Loan",
+      "components": [
+        { "id": "amount", "type": "slider", "bind": "loan.amount", "label": "Loan amount", "defaultValue": 200000,
+          "format": "currency:INR", "props": { "min": 50000, "max": 2000000, "step": 10000 },
+          "validations": [{ "rule": "custom", "message": "Amount cannot exceed 20x monthly income",
+            "expr": { "<=": [{ "var": "loan.amount" }, { "*": [{ "var": "applicant.monthlyIncome" }, 20] }] } }] },
+        { "id": "tenure", "type": "dropdown", "bind": "loan.tenure", "label": "Tenure", "defaultValue": 36,
+          "dataSource": { "type": "static", "options": [
+            { "value": 12, "label": "12 months" }, { "value": 36, "label": "36 months" }, { "value": 60, "label": "60 months" }
+          ] } },
+        { "id": "emiHidden", "type": "hidden", "bind": "loan.emi",
+          "computed": { "emi": [{ "var": "loan.amount" }, 12.5, { "var": "loan.tenure" }] } },
+        { "id": "emiText", "type": "alert", "label": "Estimated EMI",
+          "props": { "severity": "info",
+                     "text": { "key": "loan.emiText", "default": "About ₹{emi} / month at 12.5% p.a." },
+                     "params": { "emi": { "var": "loan.emi" } } } }
+      ] },
+    { "id": "nominees", "type": "repeater", "bind": "nominees", "label": "Nominees",
+      "props": { "minItems": 1, "maxItems": 3, "columns": { "xs": 1, "md": 2 }, "itemTitle": "Nominee {n}" },
+      "validations": [{ "rule": "custom", "message": "Total share must be 100%",
+        "expr": { "==": [{ "reduce": [{ "var": "nominees" }, { "+": [{ "var": "accumulator" }, { "var": "current.share" }] }, 0] }, 100] } }],
+      "components": [
+        { "id": "nName", "type": "text", "bind": "name", "label": "Name", "required": true },
+        { "id": "nShare", "type": "number", "bind": "share", "label": "Share %", "required": true,
+          "validations": [{ "rule": "min", "value": 1, "message": "Min 1%" }, { "rule": "max", "value": 100, "message": "Max 100%" }] }
+      ] },
+    { "id": "doc", "type": "file", "bind": "documents.idProof", "label": "ID proof", "required": true,
+      "props": { "accept": ".pdf,image/*", "maxSizeMb": 5, "documentType": "ID_PROOF" } },
+    { "id": "consent", "type": "checkbox", "bind": "consents.terms", "required": true,
+      "props": { "richLabel": "I agree to the <a href='/terms' target='_blank' rel='noopener'>Terms &amp; Conditions</a>" },
+      "validations": [{ "rule": "required", "message": "You must accept the terms" }] }
+  ],
+  "actions": [
+    { "id": "save", "type": "SAVE_DRAFT", "label": "Save & continue later", "variant": "tertiary" },
+    { "id": "next", "type": "SUBMIT", "label": "Continue", "variant": "primary",
+      "confirm": { "title": "Confirm details", "message": "Please confirm your details are correct." } }
+  ],
+  "data": { "applicant": { "address": { "country": "IN" } } }
+}
