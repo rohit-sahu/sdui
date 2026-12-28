@@ -15,9 +15,9 @@ checklist in [README](README.md).
 | Back navigation | ✅ | History list plus change-activity-state. Screen can disable it with `meta.allowBack: false`. |
 | Save draft (button) and autosave (`meta.autosaveSec`) | ✅ | `PUT /draft`, whitelisted like submit, no validation |
 | Resume a journey | ⚠ | `?journeyId=` in the URL and `GET /current` work, but there is no authentication |
-| Async "processing" screen | ⚠ | Polling every 1.5 s. Server-Sent Events are planned. |
+| Async "processing" screen | ⚠ | Polling every 1.5 s, gives up after 60 s. A dead-lettered job turns the journey into `ERROR`. Server-Sent Events are planned. |
 | Redirect response | ⚠ | Client supports `REDIRECT` with an allow-list. The backend does not produce it yet. |
-| Rejected path ends the journey | ✅ | Status becomes `COMPLETED` (the host app should distinguish the outcome) |
+| Rejected path ends the journey | ✅ | Status becomes `COMPLETED` . The response carries `outcome` (`APPROVED` or `REJECTED`) and the host app must branch on it (B8) |
 | Reusable sub-processes (call activities) | ⏳ | Possible in BPMN, none shipped |
 
 ## 2. Products and genericity
@@ -28,7 +28,7 @@ checklist in [README](README.md).
 | Shared screen library | ✅ | `shared/screens/` |
 | Per-product screen override | ✅ | Whole-screen replacement |
 | Field-level override or inheritance | ⏳ | |
-| Second product with zero frontend code | ✅ | `AUTO_LOAN` |
+| Second product with zero frontend code | ⚠ | `AUTO_LOAN` overrides one screen and reuses the same process. It shows the mechanism, not a product with different fields or flow (A5) |
 | Routing variables computed from data by JsonLogic | ✅ | e.g. `selfEmployed` |
 | Product list endpoint | ✅ | `GET /api/v1/products` |
 | Channel and locale per journey | ⚠ | Stored. Not yet used to pick screen variants. |
@@ -112,7 +112,7 @@ but are not consumed by every component yet. ⚠
 
 See [SECURITY](SECURITY.md) for the full list. Implemented: step token, field whitelist, fail-closed server rules,
 no-store caching, sanitised rich text, redirect allow-list, strict config id patterns, upload sniffing,
-`sensitive` fields excluded from autocomplete. Missing: authentication and authorisation, rate limiting,
+`sensitive` fields excluded from autocomplete. Missing: authentication and authorisation, shared rate limiting (an in-app limit per instance exists),
 persisted idempotency, malware scan, encryption of personal data at rest. ⏳
 
 ## 9. Platform qualities

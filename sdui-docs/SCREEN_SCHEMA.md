@@ -79,7 +79,7 @@ Layout components (`section`, `card`, `grid`, `heading`, ...) span the full row 
 
 | Type | Component | `props` and notes |
 |---|---|---|
-| `text`, `email`, `password`, `phone`, `number`, `currency`, `masked` | TextInput | `maxLength`, `min`, `max`, `step`, `currency` (default INR). `number` stores a number. `currency` stores digits as a number with a symbol prefix. `masked` needs `mask`. |
+| `text`, `email`, `password`, `phone`, `number`, `currency`, `masked` | TextInput | `maxLength`, `min`, `max`, `step`, `currency` (default INR). `number` stores a number. `currency` stores a number with a symbol prefix. `props.decimals` (default 0) allows decimals and `props.allowNegative` allows a leading minus sign (F10). The value is still a number, not an exact decimal. `masked` needs `mask`. |
 | `textarea` | TextArea | `rows` (4), `maxLength`, `showCounter` |
 | `otp` | OtpInput | `length` (6), `resendAction` (an action), `resendAfterSec` (30) |
 | `dropdown`, `multiselect` | SelectInput | Needs `dataSource`. Options with `group` render as optgroups. |

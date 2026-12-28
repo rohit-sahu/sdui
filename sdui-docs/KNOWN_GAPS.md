@@ -25,7 +25,7 @@ baseline work (section B) is done.
 | A2 | For BPMN or DMN changes, running journeys keep their old version | BPMN versions are pinned, which is Flowable's standard behaviour. BPMN and DMN deploy separately here, so a running journey may evaluate the **latest DMN**. Not verified. | In progress |
 | A3 | The error summary links to every invalid field | Links only work for components whose element id matches `f-<path>`. Radio groups, checkbox groups, repeater-level errors and file fields do not match, so those links do nothing. | Open |
 | A4 | LOCAL_SETUP and TESTING give expected outputs such as `BUILD SUCCESS` | These were written without running anything. | Open |
-| A5 | The second product (`AUTO_LOAN`) proves "configuration only" | It overrides one screen and reuses the same process. It shows the mechanism, but not a product with different fields or flow. | Open |
+| A5 | The second product (`AUTO_LOAN`) proves "configuration only" | It overrides one screen and reuses the same process. It shows the mechanism, but not a product with different fields or flow. | In progress |
 
 ## B. Verification (largest risk)
 
@@ -45,6 +45,7 @@ baseline work (section B) is done.
 | V12 | `spring-boot.version` was overridden to 3.4.1 while the parent is 3.5.16, and it also pinned the Boot plugin. Several version properties were unused. | P1 | Confirmed | In progress |
 | V13 | `spring-boot-maven-plugin` was only in `pluginManagement`, so `mvn package` may not produce an executable jar. | P1 | Suspected | In progress |
 | V14 | `sdui-platform/pnpm-workspace.yaml` contains the placeholder `allowBuilds: esbuild: set this to true or false`. It may break or be ignored by `pnpm install`, depending on the pnpm version. | P1 | Suspected | In progress |
+| V15 | The client sent `credentials: 'include'` on every request, but after S10 the server sends no `Access-Control-Allow-Credentials`. A browser blocks such a cross-origin response. Same-origin deployments through nginx are not affected. | P1 | Suspected | In progress |
 
 ## C. Security
 
@@ -115,8 +116,8 @@ baseline work (section B) is done.
 | F6 | Missing components: searchable select, date range, address autocomplete, camera or liveness, e-signature, payment, captcha, map, table, key-value editor, PDF preview | P2 | Open |
 | F7 | Contract attributes that are mostly unused: `style.icon`, `a11y.ariaDescription`, `a11y.role`, `events.onFocus`, `events.onClick`, `analyticsId` | P2 | Open |
 | F8 | Performance: the whole form re-renders on each change, the runtime object is rebuilt each render, repeater keys are indexes, no code splitting | P2 | Open |
-| F9 | The API client has no timeouts, cancellation or retry with backoff | P1 | Open |
-| F10 | Currency fields cannot hold decimals or negative numbers | P2 | Open |
+| F9 | The API client has no timeouts, cancellation or retry with backoff | P1 | In progress |
+| F10 | Currency fields cannot hold decimals or negative numbers | P2 | In progress |
 | F11 | The host app has no router, no real auth integration (it only reads a `sessionStorage` token) and no unsaved-changes warning | P1 | Open |
 | F12 | The SDK is not publishable: private, source entry point, no build, no type declarations, no versioned release | P1 | Open |
 | F13 | Browser support is unspecified. `<dialog>`, `structuredClone` and `crypto.randomUUID` (mock) need modern browsers. | P2 | Open |
