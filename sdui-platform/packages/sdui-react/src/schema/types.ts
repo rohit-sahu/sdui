@@ -171,5 +171,6 @@ export interface JourneyResponse {
   message?: I18nText;
   redirectUrl?: string;
   pollAfterMs?: number;
+  outcome?: string;   // APPROVED | REJECTED when status is COMPLETED
 }
 export interface FileMeta { id?: string; name: string; size: number; type: string }
