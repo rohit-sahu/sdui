@@ -80,7 +80,7 @@ export function formatValue(v: unknown, format: string | undefined, locale = 'en
   const [kind, arg] = (format ?? '').split(':');
   switch (kind) {
     case 'currency':
-      return new Intl.NumberFormat(locale, { style: 'currency', currency: arg || 'INR', maximumFractionDigits: 0 }).format(Number(v));
+      return new Intl.NumberFormat(locale, { style: 'currency', currency: arg || 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(Number(v));
     case 'number': return new Intl.NumberFormat(locale).format(Number(v));
     case 'percent': return `${v}%`;
     case 'date': return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(String(v)));
