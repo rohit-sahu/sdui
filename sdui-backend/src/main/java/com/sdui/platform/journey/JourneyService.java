@@ -95,6 +95,7 @@ public class JourneyService {
         ProductDef product = catalog.product(req.productCode());
         String id = UUID.randomUUID().toString();
         JourneyEntity e = new JourneyEntity(id, product.code(), safe(req.channel(), "WEB"), safe(req.locale(), "en-IN"));
+        e.setOwnerSub(com.sdui.platform.security.CurrentUser.subject());   // S1/S2: the journey belongs to the signed-in user
         e.setConfigVersion(pinned.currentVersion());
         store.save(e);
 
@@ -114,14 +115,14 @@ public class JourneyService {
 
     @Transactional
     public JourneyResponse current(String journeyId) {
-        return render(store.require(journeyId), null, null);
+        return render(store.requireOwned(journeyId), null, null);
     }
 
     // ------------------------------------------------------------------ submit
 
     @Transactional
     public JourneyResponse submit(String journeyId, String taskId, String stepToken, SubmitRequest req) {
-        JourneyEntity e = store.require(journeyId);
+        JourneyEntity e = store.requireOwned(journeyId);
         Task task = requireCurrentTask(e, taskId, stepToken);
         JsonNode screen = screenFor(e, task.getFormKey());
 
@@ -164,7 +165,7 @@ public class JourneyService {
 
     @Transactional
     public JourneyResponse back(String journeyId, String taskId, String stepToken) {
-        JourneyEntity e = store.require(journeyId);
+        JourneyEntity e = store.requireOwned(journeyId);
         Task task = requireCurrentTask(e, taskId, stepToken);
         JsonNode meta = screenFor(e, task.getFormKey()).path("meta");
         List<String> history = store.history(e);
@@ -186,7 +187,7 @@ public class JourneyService {
     /** Extension point for CALL_API actions (for example "resend OTP"). No handlers ship yet; it re-renders the step. */
     @Transactional
     public JourneyResponse action(String journeyId, String taskId, String stepToken, String actionId) {
-        JourneyEntity e = store.require(journeyId);
+        JourneyEntity e = store.requireOwned(journeyId);
         Task task = requireCurrentTask(e, taskId, stepToken);
         JsonNode action = findAction(screenFor(e, task.getFormKey()), actionId);
         if (action == null || !"CALL_API".equals(action.path("type").asText())) {
@@ -201,7 +202,7 @@ public class JourneyService {
     /** Autosave. Same whitelist as submit (current screen only), but no validation. */
     @Transactional
     public void saveDraft(String journeyId, JsonNode data) {
-        JourneyEntity e = store.require(journeyId);
+        JourneyEntity e = store.requireOwned(journeyId);
         Task task = ACTIVE.equals(e.getStatus()) ? activeTask(e) : null;
         if (task == null) {
             throw stale();
@@ -213,7 +214,7 @@ public class JourneyService {
 
     @Transactional(readOnly = true)
     public AsyncResult validateAsync(String journeyId, ValidateRequest req) {
-        store.require(journeyId);
+        store.requireOwned(journeyId);
         AsyncValidator validator = asyncValidators.get(req.ref());
         if (validator == null) {
             throw new ApiException(HttpStatus.NOT_FOUND, "UNKNOWN_VALIDATOR", "Unknown validator");
@@ -223,7 +224,7 @@ public class JourneyService {
 
     @Transactional(readOnly = true)
     public ObjectNode upload(String journeyId, MultipartFile file, String documentType) {
-        store.require(journeyId);
+        store.requireOwned(journeyId);
         return uploads.store(journeyId, file, documentType);
     }
 

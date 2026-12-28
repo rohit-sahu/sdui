@@ -40,6 +40,10 @@ public class JourneyEntity {
     @Column(name = "config_version", length = 64)
     private String configVersion;
 
+    /** S1/S2: the OIDC subject (sub claim) of the user who started this journey. Null for journeys from before authentication existed: nobody can open those. */
+    @Column(name = "owner_sub", length = 255)
+    private String ownerSub;
+
     @Version
     @Column(name = "version", nullable = false)
     private Long version;
@@ -78,4 +82,6 @@ public class JourneyEntity {
     public void setHistoryJson(String historyJson) { this.historyJson = historyJson; this.updatedAt = Instant.now(); }
     public String getConfigVersion() { return configVersion; }
     public void setConfigVersion(String configVersion) { this.configVersion = configVersion; }
+    public String getOwnerSub() { return ownerSub; }
+    public void setOwnerSub(String ownerSub) { this.ownerSub = ownerSub; }
 }
