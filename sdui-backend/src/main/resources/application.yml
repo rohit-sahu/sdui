@@ -57,3 +57,8 @@ sdui:
   cors:
     allowed-origins:
       - http://localhost:5173
+  auth:
+    # S1: Keycloak realm. The development default matches deploy/docker-compose.auth.yml. Tokens are checked, not trusted.
+    issuer-uri: ${SDUI_OIDC_ISSUER_URI:http://localhost:8180/realms/sdui}
+    jwk-set-uri: ${SDUI_OIDC_JWK_SET_URI:}
+    audience: ${SDUI_OIDC_AUDIENCE:sdui-api}

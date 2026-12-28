@@ -1,3 +1,5 @@
+// @vitest-environment node
+// This file reads a file from disk and builds a path from import.meta.url, which does not work in the jsdom environment.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';

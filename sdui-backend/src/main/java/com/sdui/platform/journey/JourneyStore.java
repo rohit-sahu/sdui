@@ -31,6 +31,20 @@ public class JourneyStore {
         return repo.findById(id).orElseThrow(JourneyStore::notFound);
     }
 
+    /**
+     * S1/S2: the journey, but only when the signed-in user owns it. A journey of someone else, a journey without an owner and
+     * an unknown id all give the same 404, so ids cannot be probed. Used by the API entry points (JourneyService).
+     * Flowable delegates keep using require(): they run without a signed-in user (async jobs).
+     */
+    public JourneyEntity requireOwned(String id) {
+        JourneyEntity e = require(id);
+        String sub = com.sdui.platform.security.CurrentUser.subject();
+        if (e.getOwnerSub() == null || !e.getOwnerSub().equals(sub)) {
+            throw notFound();
+        }
+        return e;
+    }
+
     public JourneyEntity save(JourneyEntity e) {
         return repo.saveAndFlush(e);
     }

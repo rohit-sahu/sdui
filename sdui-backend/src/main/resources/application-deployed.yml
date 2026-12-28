@@ -20,3 +20,8 @@ sdui:
     allowed-origins: ${SDUI_CORS_ALLOWED_ORIGINS}
   rate-limit:
     enabled: ${SDUI_RATE_LIMIT_ENABLED:true}
+  auth:
+    # No default on purpose: a deployed instance without an issuer must not start.
+    issuer-uri: ${SDUI_OIDC_ISSUER_URI}
+    jwk-set-uri: ${SDUI_OIDC_JWK_SET_URI:}
+    audience: ${SDUI_OIDC_AUDIENCE:sdui-api}

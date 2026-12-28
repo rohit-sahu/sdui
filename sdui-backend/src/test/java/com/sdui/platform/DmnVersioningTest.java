@@ -25,8 +25,9 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
  * A2: BPMN versions are pinned by Flowable, but the DMN is deployed separately.
  * Question: does a journey that is already running evaluate the DMN version deployed AFTER it started?
  *
- * Desired: no. This test asserts the desired behaviour. If it FAILS, A2 is confirmed: the running journey
- * used the new DMN. The fix is then to version the decision key together with the BPMN.
+ * RESULT (confirmed, 2026-12-29): yes. Flowable evaluates the LATEST deployed version of a decision key, so a journey that is
+ * already running uses a DMN deployed after it started. This test records that behaviour, so a Flowable upgrade that changes it
+ * is noticed. The protection is DmnImmutabilityTest: a decision key is never edited, a new version gets a new key (ADR-0008).
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -37,7 +38,7 @@ class DmnVersioningTest {
     @Autowired DmnRepositoryService dmn;
 
     @Test
-    void aRunningJourneyKeepsTheDmnVersionItStartedWith() throws Exception {
+    void redeployingTheSameDecisionKeyChangesRunningJourneys() throws Exception {
         String v1 = new String(new ClassPathResource("dmn/loan-routing.dmn").getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         String v2 = v1.replace("\"REVIEW\"", "\"REJECT\"");   // v2 rejects every salaried applicant
         assertNotEquals(v1, v2, "test setup: the DMN text to change was not found");
@@ -58,8 +59,8 @@ class DmnVersioningTest {
 
         String screen = result.at("/screen/screenId").asText();
         System.out.println("A2 RESULT: running journey routed to '" + screen + "' (review = pinned, rejected = latest DMN used)");
-        assertEquals("review", screen,
-                "A2 CONFIRMED: a journey started before the DMN change evaluated the NEW DMN. Version the decision key with the BPMN.");
+        assertEquals("rejected", screen,
+                "Flowable no longer applies a newly deployed DMN to a running journey. Re-read ADR-0008 and revisit DmnImmutabilityTest.");
     }
 
     private static String body(JsonNode fileMeta) {
