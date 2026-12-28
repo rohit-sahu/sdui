@@ -17,13 +17,13 @@
     <sequenceFlow id="f3" sourceRef="creditCheck" targetRef="routingDecision"/>
 
     <!-- DMN decides the next step; business users can edit loan-routing.dmn without a code release -->
-    <businessRuleTask id="routingDecision" name="Routing decision" flowable:type="dmn">
+    <serviceTask id="routingDecision" name="Routing decision" flowable:type="dmn">
       <extensionElements>
         <flowable:field name="decisionTableReferenceKey">
           <flowable:string><![CDATA[loanRouting]]></flowable:string>
         </flowable:field>
       </extensionElements>
-    </businessRuleTask>
+    </serviceTask>
     <sequenceFlow id="f4" sourceRef="routingDecision" targetRef="routeGw"/>
 
     <exclusiveGateway id="routeGw" default="toReview"/>

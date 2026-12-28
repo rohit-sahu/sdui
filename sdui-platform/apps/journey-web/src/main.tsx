@@ -1,35 +1,34 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  I18nProvider, createApiClient, createMockApiClient,
-  getCapabilities, registerDefaultComponents, type ScreenDef,
+    I18nProvider, createApiClient, getCapabilities,
+    registerDefaultComponents, type ApiClient,
 } from '@sdui/react';
 import { App } from './App';
+import { config } from './config/env';
 import en from './i18n/en.json';
-import personalDetails from './mock/personal-details.json';
-import review from './mock/review.json';
 
 registerDefaultComponents();
-// registerComponent('vehicleSelector', VehicleSelector); // product-specific plugin (escape hatch)
 
-const useMock = import.meta.env.VITE_USE_MOCK !== 'false';
-
-const api = useMock
-  ? createMockApiClient([personalDetails, review] as unknown as ScreenDef[], {
-      states: ({ country }) => country === 'IN'
-        ? [{ value: 'KA', label: 'Karnataka' }, { value: 'MH', label: 'Maharashtra' }]
-        : [{ value: 'CA', label: 'California' }],
-    })
-  : createApiClient({
-      baseUrl: import.meta.env.VITE_API_URL ?? '',
-      getToken: async () => sessionStorage.getItem('access_token') ?? undefined,
-      capabilities: getCapabilities,
+async function createApi(): Promise<ApiClient> {
+    if (config.useMock) {
+        // dynamic import: mock code and JSON stay out of non-mock bundles
+        const { createMock } = await import('./mock/createMock');
+        return createMock();
+    }
+    return createApiClient({
+        baseUrl: config.apiUrl,
+        getToken: async () => sessionStorage.getItem('access_token') ?? undefined,
+        capabilities: getCapabilities,
     });
+}
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <I18nProvider locale="en-IN" messages={en as Record<string, string>}>
-      <App api={api} />
-    </I18nProvider>
-  </StrictMode>,
+createApi().then((api) =>
+    createRoot(document.getElementById('root')!).render(
+        <StrictMode>
+            <I18nProvider locale={config.locale} messages={en as Record<string, string>}>
+                <App api={api} />
+            </I18nProvider>
+        </StrictMode>,
+    ),
 );

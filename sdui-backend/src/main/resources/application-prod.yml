@@ -1,0 +1,4 @@
+# prod
+logging:
+  level:
+    com.sdui: INFO

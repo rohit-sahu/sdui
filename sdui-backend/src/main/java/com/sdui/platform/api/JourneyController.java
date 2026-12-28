@@ -48,12 +48,12 @@ public class JourneyController {
     }
 
     @GetMapping("/{id}/current")
-    public ResponseEntity<JourneyResponse> current(@PathVariable String id) {
+    public ResponseEntity<JourneyResponse> current(@PathVariable("id") String id) {
         return reply(service.current(id));
     }
 
     @PostMapping("/{id}/steps/{taskId}/submit")
-    public ResponseEntity<JourneyResponse> submit(@PathVariable String id, @PathVariable String taskId,
+    public ResponseEntity<JourneyResponse> submit(@PathVariable("id") String id, @PathVariable("taskId") String taskId,
                                                   @RequestHeader(name = STEP_TOKEN, required = false) String token,
                                                   @Valid @RequestBody SubmitRequest req) {
         // Idempotency-Key is accepted but not stored: the step token + "task must still be active" check
@@ -62,33 +62,33 @@ public class JourneyController {
     }
 
     @PostMapping("/{id}/back")
-    public ResponseEntity<JourneyResponse> back(@PathVariable String id,
+    public ResponseEntity<JourneyResponse> back(@PathVariable("id") String id,
                                                 @RequestHeader(name = STEP_TOKEN, required = false) String token,
                                                 @RequestBody BackRequest req) {
         return reply(service.back(id, req.taskId(), token));
     }
 
     @PostMapping("/{id}/steps/{taskId}/actions/{actionId}")
-    public ResponseEntity<JourneyResponse> action(@PathVariable String id, @PathVariable String taskId,
-                                                  @PathVariable String actionId,
+    public ResponseEntity<JourneyResponse> action(@PathVariable("id") String id, @PathVariable("taskId") String taskId,
+                                                  @PathVariable("actionId") String actionId,
                                                   @RequestHeader(name = STEP_TOKEN, required = false) String token,
                                                   @RequestBody(required = false) JsonNode payload) {
         return reply(service.action(id, taskId, token, actionId));
     }
 
     @PutMapping("/{id}/draft")
-    public ResponseEntity<Void> draft(@PathVariable String id, @RequestBody DraftRequest req) {
+    public ResponseEntity<Void> draft(@PathVariable("id") String id, @RequestBody DraftRequest req) {
         service.saveDraft(id, req.data());
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{id}/validate")
-    public ResponseEntity<AsyncResult> validate(@PathVariable String id, @Valid @RequestBody ValidateRequest req) {
+    public ResponseEntity<AsyncResult> validate(@PathVariable("id") String id, @Valid @RequestBody ValidateRequest req) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.validateAsync(id, req));
     }
 
     @PostMapping(path = "/{id}/documents", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<JsonNode> upload(@PathVariable String id, @RequestPart("file") MultipartFile file,
+    public ResponseEntity<JsonNode> upload(@PathVariable("id") String id, @RequestPart("file") MultipartFile file,
                                            @RequestParam(name = "documentType", required = false) String documentType) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.upload(id, file, documentType));
     }

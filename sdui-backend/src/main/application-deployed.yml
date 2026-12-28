@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+flowable:
+  database-schema-update: ${FLOWABLE_DATABASE_SCHEMA_UPDATE:true}
+sdui:
+  security:
+    step-token-secret: ${SDUI_STEP_TOKEN_SECRET}
+    step-token-ttl: ${SDUI_STEP_TOKEN_TTL:60m}
+  config:
+    cache-enabled: true
+  uploads:
+    dir: ${SDUI_UPLOADS_DIR}
+  cors:
+    allowed-origins: ${SDUI_CORS_ALLOWED_ORIGINS}

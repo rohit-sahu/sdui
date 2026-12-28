@@ -1,0 +1,4 @@
+# stage
+logging:
+  level:
+    com.sdui: DEBUG

@@ -2,6 +2,10 @@ server:
   port: 8080
 
 spring:
+  profiles:
+    group:
+      stage: deployed
+      prod: deployed
   application:
     name: sdui-backend
   datasource:

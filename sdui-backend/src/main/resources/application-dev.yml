@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/sdui}
+    username: ${DB_USER:sdui}
+    password: ${DB_PASSWORD:sdui}
+sdui:
+  config:
+    cache-enabled: ${SDUI_CONFIG_CACHE_ENABLED:false}
+  cors:
+    allowed-origins: ${SDUI_CORS_ALLOWED_ORIGINS:http://localhost:5173}
+logging:
+  level:
+    com.sdui: DEBUG

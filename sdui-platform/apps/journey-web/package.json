@@ -4,10 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "typecheck": "tsc --noEmit",
-    "test": "echo \"no app tests\""
+    "dev": "vite --mode development",
+    "dev:mock": "vite --mode mock",
+    "build:dev": "tsc --noEmit && vite build --mode development",
+    "build:stage": "tsc --noEmit && vite build --mode staging",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+    "build": "pnpm typecheck && vite build --mode production"
   },
   "dependencies": {
     "@sdui/react": "workspace:*",

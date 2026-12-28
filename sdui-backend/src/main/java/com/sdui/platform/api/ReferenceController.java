@@ -29,7 +29,7 @@ public class ReferenceController {
 
     /** Option lists for dropdowns. Query params feed dependent lists, for example /datasources/states?country=IN */
     @GetMapping("/datasources/{ref}")
-    public ResponseEntity<JsonNode> options(@PathVariable String ref, @RequestParam Map<String, String> params) {
+    public ResponseEntity<JsonNode> options(@PathVariable("ref") String ref, @RequestParam Map<String, String> params) {
         return ResponseEntity.ok().cacheControl(CacheControl.maxAge(Duration.ofMinutes(5)).cachePublic())
                 .body(dataSources.options(ref, params));
     }
