@@ -37,7 +37,7 @@
 | **PROCESSING** | Journey status meaning "no screen yet, poll again" (an async job is running). |
 | **Mock mode** | The frontend running against an in-memory API client with no backend. |
 | **Design tokens** | CSS variables in `tokens.css` for colour, spacing, radius and font. |
-| **Capability** | A component type the client can render. Sent as `X-SDUI-Capabilities` (not used by the backend yet). |
+| **Capability** | A component type the client can render. Sent as `X-SDUI-Capabilities`. The backend removes optional components the client cannot render and answers 426 when a required one is missing (F1). |
 | **Escape hatch** | Registering a custom component for a one-off need instead of extending the core. |
 | **ADR** | Architecture decision record. |
 | **P0 / P1 / P2** | Backlog priority: before real users, product quality, growth. |

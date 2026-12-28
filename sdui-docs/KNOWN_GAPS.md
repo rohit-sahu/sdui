@@ -44,7 +44,7 @@ baseline work (section B) is done.
 | V11 | `pom.xml` mixed Java 17 (`java.version`) with 21 (`maven.compiler.*`, `release`). Docs and CI said 17. | P0 | Confirmed | In progress |
 | V12 | `spring-boot.version` was overridden to 3.4.1 while the parent is 3.5.16, and it also pinned the Boot plugin. Several version properties were unused. | P1 | Confirmed | In progress |
 | V13 | `spring-boot-maven-plugin` was only in `pluginManagement`, so `mvn package` may not produce an executable jar. | P1 | Suspected | In progress |
-| V14 | `sdui-platform/pnpm-workspace.yaml` contains the placeholder `allowBuilds: esbuild: set this to true or false`. It may break or be ignored by `pnpm install`, depending on the pnpm version. | P1 | Suspected | Open |
+| V14 | `sdui-platform/pnpm-workspace.yaml` contains the placeholder `allowBuilds: esbuild: set this to true or false`. It may break or be ignored by `pnpm install`, depending on the pnpm version. | P1 | Suspected | In progress |
 
 ## C. Security
 
@@ -84,7 +84,7 @@ baseline work (section B) is done.
 | B13 | No parallel paths, loops, call activities, boundary events or candidate groups for back-office work | P2 | Open |
 | B14 | A submit is one transaction that includes service tasks, so a slow integration holds it. Delegates have no timeouts. | P1 | Open |
 | B15 | No multi-tenancy. `channel` and `locale` are stored but unused. Products have no enabled flag, effective dates or eligibility. | P2 | Open |
-| B16 | No canonical data model or JSON Schema. `bind` paths are free-form, one path can have different types on different screens, and PII is not classified. | P1 | Open |
+| B16 | No canonical data model or JSON Schema. `bind` paths are free-form, one path can have different types on different screens, and PII is not classified. | P1 | In progress |
 | B17 | `ConfigLintTest` checks `formKey` screens only in `shared/`, so a product-only screen fails wrongly. It does not check rule names, unique action ids, data-source refs, async-validator beans, `processKey` or DMN inputs. | P1 | In progress |
 
 ## E. Validation and rules
@@ -95,7 +95,7 @@ baseline work (section B) is done.
 | R2 | **Unknown rule names are ignored on both sides.** A typo such as `minLenght` passes silently, and lint does not catch it. | P0 | In progress |
 | R3 | An unevaluable rule is permissive on the client but invalid on the server, so a user can pass the client check and fail on the server | P1 | In progress |
 | R4 | The server does not coerce types, so `"5"` stays a string. `email`, `phone` and `date` have no format check unless a rule is added. | P1 | In progress |
-| R5 | The server checks submitted options only against **static** data sources. API and data-path options are not checked. | P1 | Open |
+| R5 | The server checks submitted options only against **static** data sources. API and data-path options are not checked. | P1 | In progress |
 | R6 | Only the first failing rule per field is reported. Messages have no parameters. No whole-application validation across screens. | P2 | Open |
 | R7 | Async validators return only a boolean. No timeout, no caching, no custom message. | P1 | Open |
 | R8 | Rule scope supports one repeater level. Nested repeaters are not handled. | P2 | Open |
@@ -107,7 +107,7 @@ baseline work (section B) is done.
 
 | ID | Gap | Priority | Status |
 |---|---|---|---|
-| F1 | An unknown component type renders nothing in production, but its `required` rule still applies. **A user can be stuck on an error for a field they cannot see.** The backend ignores `X-SDUI-Capabilities`. | P0 | Open |
+| F1 | An unknown component type renders nothing in production, but its `required` rule still applies. **A user can be stuck on an error for a field they cannot see.** The backend ignores `X-SDUI-Capabilities`. | P0 | In progress |
 | F2 | The mock API has drifted from the backend: different texts, review fields and validations. It does not validate or route. | P1 | Open |
 | F3 | `progress` is static per screen, so it is wrong on the self-employed path (2 of 2 on review, 2 of 3 on business details) | P1 | Open |
 | F4 | i18n: messages are bundled in the host app and the locale is fixed. Most screen text is plain English, not keys. No backend bundles, RTL or plurals. | P1 | Open |
@@ -162,7 +162,7 @@ baseline work (section B) is done.
 | I7 | Prefill from customer data or third parties | P2 | Open |
 | I8 | Cross-device resume (magic link or OTP) | P2 | Open |
 | I9 | Back-office or assisted mode with Flowable candidate groups | P2 | Open |
-| I10 | Capability negotiation | P1 | Open |
+| I10 | Capability negotiation | P1 | In progress |
 | I11 | Redis cache, Kafka events, funnel analytics | P2 | Open |
 | I12 | A/B testing and feature flags | P2 | Open |
 | I13 | Mobile renderer and offline mode | P2 | Open |
