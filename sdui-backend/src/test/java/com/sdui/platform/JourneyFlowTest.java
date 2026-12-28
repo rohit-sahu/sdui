@@ -173,6 +173,8 @@ class JourneyFlowTest {
         assertEquals(200, r.status());
         assertEquals(2, r.body().size());
         assertEquals(0, send(MockMvcRequestBuilders.get("/api/v1/datasources/states")).body().size());
-        assertEquals(404, send(MockMvcRequestBuilders.get("/api/v1/datasources/..%2Fsecret")).status());
+        int traversal = send(MockMvcRequestBuilders.get("/api/v1/datasources/..%2Fsecret")).status();
+        // 400 from the Spring Security firewall (encoded slash) or 404 from the controller: either way the probe is rejected
+        assertTrue(traversal == 400 || traversal == 404, "a path traversal probe must be rejected, was " + traversal);
     }
 }
