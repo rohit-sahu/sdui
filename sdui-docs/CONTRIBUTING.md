@@ -5,7 +5,7 @@
 | Repository | Content | Language |
 |---|---|---|
 | `sdui-platform` | Renderer SDK, UI kit, host app | TypeScript, React |
-| `sdui-backend` | Journey API, Flowable, configuration | Java 17 |
+| `sdui-backend` | Journey API, Flowable, configuration | Java 21 |
 | `sdui-docs` | This documentation | Markdown |
 
 Configuration (screens, products, BPMN, DMN) lives in the **backend** repository under `src/main/resources`.

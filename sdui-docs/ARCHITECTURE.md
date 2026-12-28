@@ -31,7 +31,7 @@ flowchart LR
 |---|---|---|
 | Host app (`FE:apps/journey-web`) | React 18, Vite | Boots the SDK, chooses mock or real API, owns product code, locale and messages |
 | Renderer SDK (`FE:packages/sdui-react`) | React, TypeScript, json-logic-js, DOMPurify | Turns screen JSON into UI, evaluates rules, validates, talks to the API |
-| Journey API (`BE`) | Spring Boot 3.5, Java 17 | Turns the active Flowable task into a screen, validates and stores submissions, completes tasks |
+| Journey API (`BE`) | Spring Boot 3.5, Java 21 | Turns the active Flowable task into a screen, validates and stores submissions, completes tasks |
 | Flowable | Flowable 7.2 (embedded, BPMN + DMN) | Decides the next screen, runs service tasks and decision tables |
 | Database | H2 in memory (default), PostgreSQL (profile `postgres`) | `sdui_journey`, `sdui_journey_event` (Flyway) and Flowable `ACT_*` tables |
 | Upload storage | Local folder `./data/uploads` | Stores uploaded documents per journey (replace with object storage) |
