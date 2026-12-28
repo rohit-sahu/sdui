@@ -1,0 +1,6 @@
+{
+  "_comment": "A2: a DMN decision is never edited. A change is a new file with a new decision id (for example loanRouting_v2). sha256 is taken over the file with carriage returns removed.",
+  "frozen": [
+    { "file": "loan-routing.dmn", "decisionKey": "loanRouting", "sha256": "eb533a3a4ee58ee1d3cc6e99cf45ff778b678b521bda2bea3d5428115fcc10e9" }
+  ]
+}
