@@ -71,8 +71,8 @@ Or call the API: `POST /api/v1/journeys` with `{"productCode":"HOME_LOAN"}`.
 
 ### 7. Release
 
-Deploy the backend. See [DEPLOYMENT](DEPLOYMENT.md) section 9. Screens take effect for journeys in progress right away,
-BPMN and DMN changes only for new journeys.
+Deploy the backend. See [DEPLOYMENT](DEPLOYMENT.md) section 9. New journeys use the new screens. Running journeys keep the screens they started with (ADR-0002) and the BPMN version they started with.
+A DMN is NOT pinned by Flowable: never edit a released decision. Give a changed decision a new id and point a new BPMN version at it (ADR-0008).
 
 ## Checklist
 

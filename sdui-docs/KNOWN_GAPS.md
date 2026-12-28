@@ -22,7 +22,7 @@ baseline work (section B) is done.
 | ID | Earlier statement | Correct statement | Status |
 |---|---|---|---|
 | A1 | "35 component types" (FEATURES, PROJECT_PLAN, ARCHITECTURE) | The registry has **34** types. | In progress |
-| A2 | For BPMN or DMN changes, running journeys keep their old version | BPMN versions are pinned, which is Flowable's standard behaviour. BPMN and DMN deploy separately here, so a running journey may evaluate the **latest DMN**. Not verified. | In progress |
+| A2 | For BPMN or DMN changes, running journeys keep their old version | BPMN versions are pinned, which is Flowable's standard behaviour. BPMN and DMN deploy separately here, so a running journey may evaluate the **latest DMN**. Confirmed by DmnVersioningTest on 2026-12-29. Mitigation: released decision keys are frozen and a change gets a new key (ADR-0008). | In progress |
 | A3 | The error summary links to every invalid field | Links only work for components whose element id matches `f-<path>`. Radio groups, checkbox groups, repeater-level errors and file fields do not match, so those links do nothing. | In progress |
 | A4 | LOCAL_SETUP and TESTING give expected outputs such as `BUILD SUCCESS` | These were written without running anything. | Open |
 | A5 | The second product (`AUTO_LOAN`) proves "configuration only" | It overrides one screen and reuses the same process. It shows the mechanism, but not a product with different fields or flow. | In progress |
