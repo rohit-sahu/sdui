@@ -8,7 +8,7 @@
 
 | Artefact | Built by | Runs as |
 |---|---|---|
-| `sdui-backend-0.1.0.jar` | `mvn -DskipTests package` | Java 17 process on port 8080 |
+| `sdui-backend-0.1.0.jar` | `mvn -DskipTests package` | Java 21 process on port 8080 |
 | `apps/journey-web/dist` | `pnpm build` | Static files behind nginx |
 | PostgreSQL database | managed service or container | `sdui_*` tables (Flyway) and `act_*` tables (Flowable) |
 | Upload storage | volume or object storage | Files per journey |
@@ -58,14 +58,14 @@ Rotating the step-token secret invalidates all tokens. Clients recover on their 
 `sdui-backend/Dockerfile`:
 
 ```dockerfile
-FROM maven:3.9-eclipse-temurin-17 AS build
+FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /src
 COPY pom.xml .
 RUN mvn -q -B dependency:go-offline
 COPY src ./src
 RUN mvn -q -B -DskipTests package
 
-FROM eclipse-temurin:17-jre
+FROM eclipse-temurin:21-jre
 RUN useradd --system --uid 1001 sdui
 WORKDIR /app
 COPY --from=build /src/target/sdui-backend-0.1.0.jar app.jar
@@ -215,7 +215,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '17', cache: maven }
+        with: { distribution: temurin, java-version: '21', cache: maven }
       - run: mvn -B verify
   frontend:
     runs-on: ubuntu-latest

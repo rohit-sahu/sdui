@@ -22,7 +22,7 @@ validation and data options. The frontend never decides "what comes next".
 | In scope (release 1) | Out of scope (later) |
 |---|---|
 | Journey API with Flowable BPMN and DMN | Full drag-and-drop Studio (an MVP only) |
-| Generic React renderer SDK and shared UI kit (about 35 component types) | Native mobile renderer (a spike only) |
+| Generic React renderer SDK and shared UI kit (34 component types) | Native mobile renderer (a spike only) |
 | Four validation levels (field, cross-field, async, business) | Offline mode |
 | Conditional display, computed values, dependent dropdowns | A/B testing engine |
 | Save and resume, back navigation, async "processing" screens | AI-assisted screen generation |
@@ -37,7 +37,7 @@ see the checklist in [README](README.md).
 
 | Area | Status | Notes |
 |---|---|---|
-| Frontend renderer SDK, UI kit, theme | Delivered, unverified | About 35 component types registered |
+| Frontend renderer SDK, UI kit, theme | Delivered, unverified | 34 component types registered |
 | Frontend sample app with mock API | Delivered, unverified | Two mock screens (personal details, review) |
 | Backend Journey API | Delivered, unverified | Start, current, submit, back, draft, validate, upload, data sources, products |
 | Flowable process and DMN | Delivered, unverified | Personal-loan journey with credit check and routing table |
@@ -191,7 +191,7 @@ Studio and publish workflow (P2).
 
 ## 13. Assumptions and dependencies
 
-- JDK 17+, Maven 3.9+, Node 18+, pnpm are available to every developer and to CI.
+- JDK 21+, Maven 3.9+, Node 18+, pnpm are available to every developer and to CI.
 - An identity provider (OIDC) is available for P0 authentication.
 - Real integrations (credit bureau, KYC, core banking) are provided by other teams with test endpoints.
 - Product owners supply shared screen fragments and copy for each product.

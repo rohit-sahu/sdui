@@ -21,7 +21,7 @@ baseline work (section B) is done.
 
 | ID | Earlier statement | Correct statement | Status |
 |---|---|---|---|
-| A1 | "35 component types" (FEATURES, PROJECT_PLAN, ARCHITECTURE) | The registry has **34** types. | Open |
+| A1 | "35 component types" (FEATURES, PROJECT_PLAN, ARCHITECTURE) | The registry has **34** types. | In progress |
 | A2 | For BPMN or DMN changes, running journeys keep their old version | BPMN versions are pinned, which is Flowable's standard behaviour. BPMN and DMN deploy separately here, so a running journey may evaluate the **latest DMN**. Not verified. | Open |
 | A3 | The error summary links to every invalid field | Links only work for components whose element id matches `f-<path>`. Radio groups, checkbox groups, repeater-level errors and file fields do not match, so those links do nothing. | Open |
 | A4 | LOCAL_SETUP and TESTING give expected outputs such as `BUILD SUCCESS` | These were written without running anything. | Open |
@@ -34,13 +34,16 @@ baseline work (section B) is done.
 | V1 | The frontend has never been compiled, typechecked or tested | P0 | Confirmed | Open |
 | V2 | The backend has never been compiled or run. Flowable, DMN and JPA have not been confirmed to work together in one transaction. | P0 | Confirmed | Open |
 | V3 | No generator script has been run, including `bash -n`. Mermaid diagrams are unrendered. Documented commands are untested. | P0 | Confirmed | Open |
-| V4 | No `pnpm-lock.yaml` and no Maven wrapper. Caret ranges make builds non-reproducible. | P0 | Confirmed | Open |
+| V4 | No `pnpm-lock.yaml` and no Maven wrapper. Caret ranges make builds non-reproducible. | P0 | Confirmed | In progress |
 | V5 | DMN wiring: the dependency combination, whether the DMN XML parses, and whether `nextStep` reaches the gateway | P0 | Suspected | Open |
 | V6 | json-logic-java may differ from json-logic-js on `reduce`, null arithmetic (for example `null * 20`) and type coercion | P0 | Suspected | Open |
 | V7 | Flowable autoconfiguration may pull in Spring Security and secure every endpoint | P0 | Suspected | Open |
 | V8 | `JourneyFlowTest` path-traversal check (`..%2Fsecret` expecting 404) may depend on MockMvc decoding. `classpath*:` scanning may behave differently inside a fat jar. | P1 | Suspected | Open |
 | V9 | TypeScript strict-mode errors are likely on the first typecheck | P0 | Suspected | Open |
 | V10 | Frontend tests cover only validation and the rule engine. No component tests. | P1 | Confirmed | Open |
+| V11 | `pom.xml` mixed Java 17 (`java.version`) with 21 (`maven.compiler.*`, `release`). Docs and CI said 17. | P0 | Confirmed | In progress |
+| V12 | `spring-boot.version` was overridden to 3.4.1 while the parent is 3.5.16, and it also pinned the Boot plugin. Several version properties were unused. | P1 | Confirmed | In progress |
+| V13 | `spring-boot-maven-plugin` was only in `pluginManagement`, so `mvn package` may not produce an executable jar. | P1 | Suspected | In progress |
 
 ## C. Security
 
@@ -55,7 +58,7 @@ baseline work (section B) is done.
 | S7 | `Idempotency-Key` is ignored. The client builds it as `taskId:actionId`, which repeats on a retry after a 422, so persisting keys later would clash. | P1 | Open |
 | S8 | The default step-token secret is for development only. It has one key and no key id, so rotation is not smooth. | P0 | Open |
 | S9 | No security headers (CSP, nosniff, Referrer-Policy) | P1 | Open |
-| S10 | CORS sets `allowCredentials(true)` although no cookie auth exists. Revisit with CSRF once auth arrives. | P1 | Open |
+| S10 | CORS sets `allowCredentials(true)` although no cookie auth exists. Revisit with CSRF once auth arrives. | P1 | In progress |
 | S11 | No dependency, container or SBOM scanning | P1 | Open |
 | S12 | Consent is a boolean only, with no text version, timestamp or source. A problem in regulated products. | P1 | Open |
 | S13 | The audit table has no actor, IP address or correlation id | P1 | Open |
@@ -123,7 +126,7 @@ baseline work (section B) is done.
 
 | ID | Gap | Priority | Status |
 |---|---|---|---|
-| O1 | No Dockerfile, Compose, Kubernetes or CI in the repositories. The DEPLOYMENT.md versions are untested templates. | P0 | Open |
+| O1 | No Dockerfile, Compose, Kubernetes or CI in the repositories. The DEPLOYMENT.md versions are untested templates. | P0 | In progress |
 | O2 | No lint or format tooling (ESLint, Prettier, Checkstyle or Spotless), no pre-commit hooks, no `.env.example`, no LICENSE, CHANGELOG, CODEOWNERS or ADR folder | P1 | Open |
 | O3 | No metrics, tracing, structured logs or correlation id. Health check is basic. | P1 | Open |
 | O4 | No retention or clean-up for journeys, uploads or Flowable history | P1 | Open |

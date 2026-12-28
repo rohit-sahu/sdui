@@ -11,8 +11,8 @@ Always read the **first** error. Later errors are usually a result of it.
 | `pnpm typecheck` fails right after generation | The generated code was never compiled | Fix the first error, rerun. Share it with the team if it points to a contract mismatch. |
 | "Cannot find module '@sdui/react'" | Workspace not linked | Run `pnpm install` at the repository root, not inside a package |
 | Vite fails on `import.meta.env` types | Missing `vite-env.d.ts` | Check `src/vite-env.d.ts` exists in the package and the app |
-| `mvn: command not found` or wrong Java | Tools missing | Install JDK 17+ and Maven 3.9+ (LOCAL_SETUP) |
-| `invalid target release: 17` | Maven uses an older JDK | Set `JAVA_HOME` to JDK 17 and check `mvn -version` |
+| `mvn: command not found` or wrong Java | Tools missing | Install JDK 21+ and Maven 3.9+ (LOCAL_SETUP) |
+| `invalid target release: 21` | Maven uses an older JDK | Set `JAVA_HOME` to JDK 21 and check `mvn -version` |
 | Maven cannot download dependencies | Proxy or network | Configure `~/.m2/settings.xml` proxy or repository mirror |
 
 ## Backend startup

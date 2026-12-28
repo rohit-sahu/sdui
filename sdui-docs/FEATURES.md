@@ -34,7 +34,7 @@ checklist in [README](README.md).
 | Channel and locale per journey | ⚠ | Stored. Not yet used to pick screen variants. |
 | Tenant, channel and A/B resolution order | ⏳ | |
 
-## 3. UI components (35 types registered)
+## 3. UI components (34 types registered)
 
 | Category | Types |
 |---|---|

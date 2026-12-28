@@ -5,7 +5,7 @@ DMN decides routing, and this service validates everything the client sends.
 
 ## Run
 
-Requires JDK 17+ and Maven 3.9+.
+Requires JDK 21+ and Maven 3.9+.
 
 ```bash
 mvn test                  # unit + end-to-end tests (in-memory H2)

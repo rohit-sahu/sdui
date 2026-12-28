@@ -17,19 +17,16 @@
   <name>sdui-backend</name>
 
   <properties>
-    <java.version>17</java.version>
+    <!-- V11: one Java version. The parent derives maven.compiler.release from this. -->
+    <java.version>21</java.version>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <flowable.version>7.2.0</flowable.version>
     <jsonlogic.version>1.1.0</jsonlogic.version>
-    <maven.compiler.source>21</maven.compiler.source>
-    <maven.compiler.target>21</maven.compiler.target>
-    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <spring-boot.version>3.4.1</spring-boot.version>
-    <spring-cloud.version>2024.0.3</spring-cloud.version>
+    <!-- Reserved for later gaps (B11 resilience, O7 OpenAPI). Not used by any dependency yet. -->
     <resilience4j.version>2.3.0</resilience4j.version>
-    <loki-logback-appender.version>1.5.1</loki-logback-appender.version>
     <springdoc-openapi.version>2.8.6</springdoc-openapi.version>
-    <spring-boot-admin.version>3.4.5</spring-boot-admin.version>
     <lombok.version>1.18.36</lombok.version>
+    <!-- V12: do NOT override spring-boot.version here. The parent manages it. -->
   </properties>
 
   <dependencies>
@@ -111,21 +108,12 @@
     <pluginManagement>
       <plugins>
         <plugin>
-          <groupId>org.springframework.boot</groupId>
-          <artifactId>spring-boot-maven-plugin</artifactId>
-          <version>${spring-boot.version}</version>
-        </plugin>
-        <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-compiler-plugin</artifactId>
           <configuration>
-            <release>21</release>
+            <release>${java.version}</release>
             <parameters>true</parameters>
-            <!-- Lombok is dependency-managed below and available to every
-                 module; the annotation processor path must be declared
-                 explicitly since Lombok is provided-scope (ARCHITECTURE.md
-                 section 14 - available for new code, not retrofitted onto
-                 existing hand-written entities). -->
+            <!-- Lombok is available for new code only (ARCHITECTURE.md section 14). -->
             <annotationProcessorPaths>
               <path>
                 <groupId>org.projectlombok</groupId>
@@ -137,5 +125,14 @@
         </plugin>
       </plugins>
     </pluginManagement>
+
+    <plugins>
+      <!-- V13: declared here (not only in pluginManagement) so `package` builds an executable jar.
+           Version and repackage execution come from spring-boot-starter-parent. -->
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+    </plugins>
   </build>
 </project>

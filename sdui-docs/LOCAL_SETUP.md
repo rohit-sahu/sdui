@@ -7,7 +7,7 @@ Allow 30 to 60 minutes the first time, mostly for dependency downloads.
 
 | Tool | Version | Needed for | Check with |
 |---|---|---|---|
-| JDK | 17 or newer | Backend | `java -version` |
+| JDK | 21 or newer | Backend | `java -version` |
 | Maven | 3.9 or newer | Backend | `mvn -version` |
 | Node.js | 18 or newer (20 recommended) | Frontend | `node -v` |
 | pnpm | 9 or newer | Frontend | `pnpm -v` |
@@ -18,16 +18,16 @@ Allow 30 to 60 minutes the first time, mostly for dependency downloads.
 ### macOS (Homebrew)
 
 ```bash
-brew install openjdk@17 maven node git jq
+brew install openjdk@21 maven node git jq
 corepack enable            # provides pnpm
 ```
 
-If `java -version` does not show 17, follow the Homebrew hint to link the JDK or set `JAVA_HOME`.
+If `java -version` does not show 21, follow the Homebrew hint to link the JDK or set `JAVA_HOME`.
 
 ### Ubuntu or Debian
 
 ```bash
-sudo apt update && sudo apt install -y openjdk-17-jdk maven git curl jq
+sudo apt update && sudo apt install -y openjdk-21-jdk maven git curl jq
 # Node: install with nvm (https://github.com/nvm-sh/nvm), then
 nvm install 20 && corepack enable
 ```
