@@ -84,7 +84,12 @@ public class JourneyService {
         Map<String, Object> vars = new HashMap<>();
         vars.put("journeyId", id);
         vars.put("productCode", product.code());
-        ProcessInstance pi = runtime.startProcessInstanceByKey(product.processKey(), id, vars);   // pins the process version
+        ProcessInstance pi;
+        try {
+            pi = runtime.startProcessInstanceByKey(product.processKey(), id, vars);   // pins the process version
+        } catch (org.flowable.common.engine.api.FlowableObjectNotFoundException ex) {
+            throw new IllegalStateException("Product " + product.code() + " points to process '" + product.processKey() + "', which is not deployed", ex);
+        }
         e.setProcessInstanceId(pi.getId());
         audit.record(id, "START", null, product.code());
         return render(e, null, null);
