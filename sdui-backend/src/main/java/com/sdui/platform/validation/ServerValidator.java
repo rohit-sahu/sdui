@@ -142,10 +142,15 @@ public class ServerValidator {
             case "fileSize" -> files(v).stream().allMatch(f -> f.path("size").asDouble() <= num(rv) * 1024 * 1024);
             case "equalsField" -> Objects.equals(Jn.toPlain(v), Jn.toPlain(Jn.get(values, rule.path("field").asText())));
             case "custom" -> custom(rule, data);
-            default -> true;
+            default -> unknownRule(name);
         };
     }
 
+    /** R2: an unknown rule name is a configuration error. Fail closed instead of silently passing. */
+    private static boolean unknownRule(String name) {
+        log.error("Unknown validation rule '{}'. The field is rejected. Fix the screen configuration.", name);
+        return false;
+    }
     /** A custom rule that cannot be evaluated counts as INVALID (fail closed on the server). */
     private boolean custom(JsonNode rule, Map<String, Object> data) {
         JsonNode expr = rule.get("expr");

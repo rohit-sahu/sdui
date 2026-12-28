@@ -15,6 +15,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 
@@ -53,6 +54,7 @@ class ConfigLintTest {
         }
     }
 
+    /** B17: a formKey may be satisfied by a shared screen OR by a screen in any product folder. */
     @Test
     void everyBpmnFormKeyHasAScreen() throws Exception {
         Pattern formKey = Pattern.compile("flowable:formKey=\"([^\"]+)\"");
@@ -60,8 +62,10 @@ class ConfigLintTest {
             String xml = new String(r.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
             Matcher m = formKey.matcher(xml);
             while (m.find()) {
-                assertTrue(new org.springframework.core.io.ClassPathResource("shared/screens/" + m.group(1) + ".json").exists(),
-                        "no shared screen for formKey " + m.group(1));
+                String key = m.group(1);
+                boolean shared = new ClassPathResource("shared/screens/" + key + ".json").exists();
+                boolean inProduct = resolver.getResources("classpath*:products/*/screens/" + key + ".json").length > 0;
+                assertTrue(shared || inProduct, "no shared or product screen for formKey " + key);
             }
         }
     }

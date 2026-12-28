@@ -73,7 +73,7 @@ baseline work (section B) is done.
 | B3 | `CALL_API` actions have no handlers (for example OTP resend) | P1 | Open |
 | B4 | Back does not undo service tasks, so the credit check runs again going forward. Delegates are not designed to be idempotent. | P1 | Open |
 | B5 | `PROCESSING` has no timeout and no failed-job detection. A dead-lettered job leaves the user polling forever. The shipped flow has no async task, so this path was never exercised. | P1 | Open |
-| B6 | `FlowableObjectNotFoundException` maps to 409 `STALE_STEP`, so a wrong `processKey` looks like a stale step. Nothing checks `processKey`, `formKey` screens or routing at startup. A failing routing rule returns 500. | P0 | Open |
+| B6 | `FlowableObjectNotFoundException` maps to 409 `STALE_STEP`, so a wrong `processKey` looks like a stale step. Nothing checks `processKey`, `formKey` screens or routing at startup. A failing routing rule returns 500. | P0 | In progress |
 | B7 | `ERROR` and `REDIRECT` statuses are never produced | P2 | Open |
 | B8 | `COMPLETED` has no outcome, so the host app cannot tell approved from rejected | P1 | Open |
 | B9 | No journey lifecycle: no expiry, abandon, cancel or reopen. No timers, reminders or session expiry. | P1 | Open |
@@ -84,14 +84,14 @@ baseline work (section B) is done.
 | B14 | A submit is one transaction that includes service tasks, so a slow integration holds it. Delegates have no timeouts. | P1 | Open |
 | B15 | No multi-tenancy. `channel` and `locale` are stored but unused. Products have no enabled flag, effective dates or eligibility. | P2 | Open |
 | B16 | No canonical data model or JSON Schema. `bind` paths are free-form, one path can have different types on different screens, and PII is not classified. | P1 | Open |
-| B17 | `ConfigLintTest` checks `formKey` screens only in `shared/`, so a product-only screen fails wrongly. It does not check rule names, unique action ids, data-source refs, async-validator beans, `processKey` or DMN inputs. | P1 | Open |
+| B17 | `ConfigLintTest` checks `formKey` screens only in `shared/`, so a product-only screen fails wrongly. It does not check rule names, unique action ids, data-source refs, async-validator beans, `processKey` or DMN inputs. | P1 | In progress |
 
 ## E. Validation and rules
 
 | ID | Gap | Priority | Status |
 |---|---|---|---|
-| R1 | Client and server rules can drift. The shared vector test exists for Java only. The frontend version is a snippet in TESTING.md, not generated. | P0 | Open |
-| R2 | **Unknown rule names are ignored on both sides.** A typo such as `minLenght` passes silently, and lint does not catch it. | P0 | Open |
+| R1 | Client and server rules can drift. The shared vector test exists for Java only. The frontend version is a snippet in TESTING.md, not generated. | P0 | In progress |
+| R2 | **Unknown rule names are ignored on both sides.** A typo such as `minLenght` passes silently, and lint does not catch it. | P0 | In progress |
 | R3 | An unevaluable rule is permissive on the client but invalid on the server, so a user can pass the client check and fail on the server | P1 | Open |
 | R4 | The server does not coerce types, so `"5"` stays a string. `email`, `phone` and `date` have no format check unless a rule is added. | P1 | Open |
 | R5 | The server checks submitted options only against **static** data sources. API and data-path options are not checked. | P1 | Open |
