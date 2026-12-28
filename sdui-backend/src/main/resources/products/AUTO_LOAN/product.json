@@ -1,0 +1,8 @@
+{
+  "code": "AUTO_LOAN",
+  "name": "Auto Loan",
+  "processKey": "personalLoanJourney",
+  "routingVariables": {
+    "selfEmployed": { "if": [ { "==": [ { "var": "applicant.employmentType" }, "SELF_EMPLOYED" ] }, 1, 0 ] }
+  }
+}

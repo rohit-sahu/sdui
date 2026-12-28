@@ -1,0 +1,6 @@
+# Run with: SPRING_PROFILES_ACTIVE=postgres
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/sdui}
+    username: ${DB_USER:sdui}
+    password: ${DB_PASSWORD:sdui}

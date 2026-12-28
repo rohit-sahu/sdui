@@ -1,0 +1,13 @@
+{
+  "screenId": "rejected", "version": 1,
+  "title": "We cannot proceed with your application",
+  "meta": { "allowBack": false },
+  "sections": [
+    { "id": "msg", "type": "alert", "label": "Not eligible",
+      "props": { "severity": "warning",
+                 "text": "Based on the information provided, we cannot offer you this product right now. You can apply again later." } }
+  ],
+  "actions": [
+    { "id": "finish", "type": "SUBMIT", "label": "Close", "variant": "primary", "validate": false }
+  ]
+}

@@ -1,0 +1,53 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: sdui-backend
+  datasource:
+    url: ${DB_URL:jdbc:h2:mem:sdui;DB_CLOSE_DELAY=-1}
+    username: ${DB_USER:sa}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none          # schema is owned by Flyway (our tables) and Flowable (ACT_* tables)
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  jackson:
+    default-property-inclusion: non_null
+
+flowable:
+  history-level: audit
+  database-schema-update: true
+  async-executor-activate: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    org.flowable: WARN
+
+sdui:
+  security:
+    # CHANGE THIS in every real environment (>= 32 chars). Set SDUI_STEP_TOKEN_SECRET.
+    step-token-secret: ${SDUI_STEP_TOKEN_SECRET:dev-only-secret-change-me-0123456789abcdef}
+    step-token-ttl: 60m
+  config:
+    cache-enabled: true       # set false while editing screen JSON in development
+  uploads:
+    dir: ./data/uploads
+    max-bytes: 5242880
+    allowed-types:
+      - application/pdf
+      - image/png
+      - image/jpeg
+  cors:
+    allowed-origins:
+      - http://localhost:5173

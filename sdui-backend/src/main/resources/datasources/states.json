@@ -1,0 +1,10 @@
+{
+  "filterBy": "country",
+  "options": [
+    { "value": "KA", "label": "Karnataka", "country": "IN" },
+    { "value": "MH", "label": "Maharashtra", "country": "IN" },
+    { "value": "DL", "label": "Delhi", "country": "IN" },
+    { "value": "CA", "label": "California", "country": "US" },
+    { "value": "NY", "label": "New York", "country": "US" }
+  ]
+}

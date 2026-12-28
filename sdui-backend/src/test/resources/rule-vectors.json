@@ -1,0 +1,18 @@
+[
+  { "name": "add", "rule": { "+": [1, 2] }, "data": {}, "expected": 3 },
+  { "name": "if / equals", "rule": { "if": [ { "==": [ { "var": "a" }, "X" ] }, 1, 0 ] }, "data": { "a": "X" }, "expected": 1 },
+  { "name": "nested var", "rule": { "==": [ { "var": "a.b" }, 5 ] }, "data": { "a": { "b": 5 } }, "expected": true },
+  { "name": "emi at 0% rate", "rule": { "emi": [ 120000, 0, 12 ] }, "data": {}, "expected": 10000 },
+  { "name": "emi with vars", "rule": { "emi": [ { "var": "p" }, 0, { "var": "m" } ] }, "data": { "p": 60000, "m": 6 }, "expected": 10000 },
+  { "name": "len of string", "rule": { "len": [ { "var": "s" } ] }, "data": { "s": "abcd" }, "expected": 4 },
+  { "name": "empty (missing)", "rule": { "empty": [ { "var": "s" } ] }, "data": {}, "expected": true },
+  { "name": "empty (text)", "rule": { "empty": [ { "var": "s" } ] }, "data": { "s": "x" }, "expected": false },
+  { "name": "regex match", "rule": { "regex": [ { "var": "s" }, "^[A-Z]{3}$" ] }, "data": { "s": "ABC" }, "expected": true },
+  { "name": "regex miss", "rule": { "regex": [ { "var": "s" }, "^[A-Z]{3}$" ] }, "data": { "s": "abc" }, "expected": false },
+  { "name": "round", "rule": { "round": [ 2.567, 1 ] }, "data": {}, "expected": 2.6 },
+  { "name": "loan cap ok", "rule": { "<=": [ { "var": "loan" }, { "*": [ { "var": "income" }, 20 ] } ] }, "data": { "loan": 200000, "income": 10000 }, "expected": true },
+  { "name": "nominee shares total 100", "rule": { "==": [ { "reduce": [ { "var": "nominees" }, { "+": [ { "var": "accumulator" }, { "var": "current.share" } ] }, 0 ] }, 100 ] },
+    "data": { "nominees": [ { "share": 60 }, { "share": 40 } ] }, "expected": true },
+  { "name": "nominee shares not 100", "rule": { "==": [ { "reduce": [ { "var": "nominees" }, { "+": [ { "var": "accumulator" }, { "var": "current.share" } ] }, 0 ] }, 100 ] },
+    "data": { "nominees": [ { "share": 60 }, { "share": 30 } ] }, "expected": false }
+]

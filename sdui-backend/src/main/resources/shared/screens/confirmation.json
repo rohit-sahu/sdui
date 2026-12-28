@@ -1,0 +1,14 @@
+{
+  "screenId": "confirmation", "version": 1,
+  "title": "Application submitted",
+  "meta": { "allowBack": false },
+  "sections": [
+    { "id": "ok", "type": "alert", "label": "Thank you",
+      "props": { "severity": "success",
+                 "text": { "key": "confirmation.text", "default": "Your reference number is {ref}." },
+                 "params": { "ref": { "var": "application.ref" } } } }
+  ],
+  "actions": [
+    { "id": "finish", "type": "SUBMIT", "label": "Finish", "variant": "primary", "validate": false }
+  ]
+}

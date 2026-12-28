@@ -1,0 +1,6 @@
+{
+  "options": [
+    { "value": "SALARIED", "label": "Salaried" },
+    { "value": "SELF_EMPLOYED", "label": "Self-employed" }
+  ]
+}

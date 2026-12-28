@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             targetNamespace="http://sdui.example/journeys">
+
+  <!-- Each userTask = one screen. flowable:formKey = screen id (JSON file). -->
+  <process id="personalLoanJourney" name="Personal loan journey" isExecutable="true">
+
+    <startEvent id="start"/>
+    <sequenceFlow id="f1" sourceRef="start" targetRef="personalDetails"/>
+
+    <userTask id="personalDetails" name="Personal details" flowable:formKey="personal-details"/>
+    <sequenceFlow id="f2" sourceRef="personalDetails" targetRef="creditCheck"/>
+
+    <serviceTask id="creditCheck" name="Credit check" flowable:delegateExpression="${creditCheckDelegate}"/>
+    <sequenceFlow id="f3" sourceRef="creditCheck" targetRef="routingDecision"/>
+
+    <!-- DMN decides the next step; business users can edit loan-routing.dmn without a code release -->
+    <businessRuleTask id="routingDecision" name="Routing decision" flowable:type="dmn">
+      <extensionElements>
+        <flowable:field name="decisionTableReferenceKey">
+          <flowable:string><![CDATA[loanRouting]]></flowable:string>
+        </flowable:field>
+      </extensionElements>
+    </businessRuleTask>
+    <sequenceFlow id="f4" sourceRef="routingDecision" targetRef="routeGw"/>
+
+    <exclusiveGateway id="routeGw" default="toReview"/>
+    <sequenceFlow id="toRejected" sourceRef="routeGw" targetRef="rejected">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${execution.getVariable('nextStep') == 'REJECT'}]]></conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="toBusiness" sourceRef="routeGw" targetRef="businessDetails">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${execution.getVariable('nextStep') == 'BUSINESS'}]]></conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="toReview" sourceRef="routeGw" targetRef="review"/>
+
+    <userTask id="rejected" name="Not eligible" flowable:formKey="rejected"/>
+    <sequenceFlow id="f5" sourceRef="rejected" targetRef="endRejected"/>
+    <endEvent id="endRejected"/>
+
+    <userTask id="businessDetails" name="Business details" flowable:formKey="business-details"/>
+    <sequenceFlow id="f6" sourceRef="businessDetails" targetRef="review"/>
+
+    <userTask id="review" name="Review" flowable:formKey="review"/>
+    <sequenceFlow id="f7" sourceRef="review" targetRef="submitApplication"/>
+
+    <serviceTask id="submitApplication" name="Submit application" flowable:delegateExpression="${submitApplicationDelegate}"/>
+    <sequenceFlow id="f8" sourceRef="submitApplication" targetRef="confirmation"/>
+
+    <userTask id="confirmation" name="Confirmation" flowable:formKey="confirmation"/>
+    <sequenceFlow id="f9" sourceRef="confirmation" targetRef="endApproved"/>
+    <endEvent id="endApproved"/>
+  </process>
+</definitions>

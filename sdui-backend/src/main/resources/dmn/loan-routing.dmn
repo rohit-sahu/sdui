@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/DMN/20151101/dmn.xsd"
+             xmlns:flowable="http://flowable.org/dmn"
+             id="definitions_loan_routing" name="Loan routing"
+             namespace="http://www.flowable.org/dmn">
+  <decision id="loanRouting" name="Loan routing">
+    <decisionTable id="decisionTable_loanRouting" hitPolicy="FIRST">
+      <input id="in_score" label="Credit score">
+        <inputExpression id="inExpr_score" typeRef="number">
+          <text>creditScore</text>
+        </inputExpression>
+      </input>
+      <input id="in_self" label="Self employed (1 = yes, 0 = no)">
+        <inputExpression id="inExpr_self" typeRef="number">
+          <text>selfEmployed</text>
+        </inputExpression>
+      </input>
+      <output id="out_next" label="Next step" name="nextStep" typeRef="string"/>
+
+      <!-- Rows are evaluated top to bottom (FIRST). Numeric comparisons only, so the table stays portable. -->
+      <rule>
+        <inputEntry id="r1_i1"><text><![CDATA[< 500]]></text></inputEntry>
+        <inputEntry id="r1_i2"><text><![CDATA[>= 0]]></text></inputEntry>
+        <outputEntry id="r1_o1"><text><![CDATA["REJECT"]]></text></outputEntry>
+      </rule>
+      <rule>
+        <inputEntry id="r2_i1"><text><![CDATA[>= 500]]></text></inputEntry>
+        <inputEntry id="r2_i2"><text><![CDATA[< 1]]></text></inputEntry>
+        <outputEntry id="r2_o1"><text><![CDATA["REVIEW"]]></text></outputEntry>
+      </rule>
+      <rule>
+        <inputEntry id="r3_i1"><text><![CDATA[>= 500]]></text></inputEntry>
+        <inputEntry id="r3_i2"><text><![CDATA[>= 1]]></text></inputEntry>
+        <outputEntry id="r3_o1"><text><![CDATA["BUSINESS"]]></text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+</definitions>

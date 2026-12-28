@@ -1,0 +1,19 @@
+{
+  "screenId": "business-details", "version": 1,
+  "title": "Tell us about your business",
+  "progress": { "current": 2, "total": 3, "steps": ["Details", "Business", "Review"] },
+  "meta": { "allowBack": true },
+  "sections": [
+    { "id": "biz", "type": "card", "label": "Business", "props": { "columns": { "xs": 1, "md": 2 } },
+      "components": [
+        { "id": "bizName", "type": "text", "bind": "business.name", "label": "Business name", "required": true },
+        { "id": "bizYears", "type": "number", "bind": "business.years", "label": "Years in business", "required": true,
+          "validations": [ { "rule": "min", "value": 1, "message": "At least 1 year" }, { "rule": "max", "value": 80, "message": "Max 80 years" } ] },
+        { "id": "bizTurnover", "type": "currency", "bind": "business.annualTurnover", "label": "Annual turnover", "required": true }
+      ] }
+  ],
+  "actions": [
+    { "id": "back", "type": "BACK", "label": "Back", "variant": "secondary" },
+    { "id": "next", "type": "SUBMIT", "label": "Continue", "variant": "primary" }
+  ]
+}
