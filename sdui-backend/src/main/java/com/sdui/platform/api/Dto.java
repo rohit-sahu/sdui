@@ -18,7 +18,15 @@ public final class Dto {
             JourneyInfo journey,
             JsonNode message,
             String redirectUrl,
-            Integer pollAfterMs) {}
+            Integer pollAfterMs,
+            String outcome) {                  // B8: APPROVED | REJECTED on COMPLETED
+
+        /** The form used before B8. */
+        public JourneyResponse(String status, JsonNode screen, List<FieldError> errors, JourneyInfo journey,
+                               JsonNode message, String redirectUrl, Integer pollAfterMs) {
+            this(status, screen, errors, journey, message, redirectUrl, pollAfterMs, null);
+        }
+    }
 
     public record JourneyInfo(String id, String stage) {}
 

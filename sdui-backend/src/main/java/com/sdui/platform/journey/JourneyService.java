@@ -44,6 +44,7 @@ public class JourneyService {
 
     private static final String ACTIVE = "ACTIVE";
     private static final String COMPLETED = "COMPLETED";
+    private static final String ERROR = "ERROR";
     private static final int MAX_DATA_CHARS = 200_000;
     private static final Pattern SAFE_TOKEN = Pattern.compile("^[A-Za-z0-9_-]{1,32}$");
 
@@ -58,11 +59,14 @@ public class JourneyService {
     private final UploadService uploads;
     private final Map<String, AsyncValidator> asyncValidators;
     private final PinnedConfig pinned;
+    private final OutcomeResolver outcomes;
+    private final FailedJobDetector failedJobs;
 
     public JourneyService(JourneyStore store, ConfigCatalog catalog, RuntimeService runtime, TaskService tasks,
                           ScreenSanitizer sanitizer, ServerValidator validator, StepTokenService tokens,
                           AuditService audit, UploadService uploads, Map<String, AsyncValidator> asyncValidators,
-                          PinnedConfig pinned) {
+                          PinnedConfig pinned,
+                          OutcomeResolver outcomes, FailedJobDetector failedJobs) {
         this.store = store;
         this.catalog = catalog;
         this.runtime = runtime;
@@ -74,6 +78,8 @@ public class JourneyService {
         this.uploads = uploads;
         this.asyncValidators = asyncValidators;
         this.pinned = pinned;
+        this.outcomes = outcomes;
+        this.failedJobs = failedJobs;
     }
 
     // ------------------------------------------------------------------ start / resume
@@ -218,12 +224,20 @@ public class JourneyService {
         if (COMPLETED.equals(e.getStatus())) {
             return completed(e);
         }
+        if (ERROR.equals(e.getStatus())) {
+            return failed(e);
+        }
         Task task = activeTask(e);
         if (task == null) {
             if (runtime.createProcessInstanceQuery().processInstanceId(e.getProcessInstanceId()).count() == 0) {
                 e.setStatus(COMPLETED);
                 audit.record(e.getId(), "COMPLETE", null, null);
                 return completed(e);
+            }
+            if (failedJobs.hasFailedJob(e.getProcessInstanceId())) {
+                e.setStatus(ERROR);
+                audit.record(e.getId(), "ERROR", null, "background job failed");
+                return failed(e);
             }
             // An async job is still running: tell the client to poll /current.
             return new JourneyResponse("PROCESSING", null, null, info(e, "PROCESSING"), null, null, 1500);
@@ -259,8 +273,17 @@ public class JourneyService {
         return screen;
     }
 
-    private static JourneyResponse completed(JourneyEntity e) {
-        return new JourneyResponse("COMPLETED", null, null, info(e, "COMPLETED"), null, null, null);
+    private JourneyResponse completed(JourneyEntity e) {
+        return new JourneyResponse("COMPLETED", null, null, info(e, "COMPLETED"), null, null, null,
+                outcomes.resolve(e.getProcessInstanceId()));
+    }
+
+    /** B5/B7: a background step failed for good. The user sees a message instead of an endless spinner. */
+    private static JourneyResponse failed(JourneyEntity e) {
+        JsonNode msg = Jn.MAPPER.createObjectNode()
+                .put("key", "journey.error")
+                .put("default", "We could not complete this step. Please contact support and quote your reference.");
+        return new JourneyResponse("ERROR", null, null, info(e, "ERROR"), msg, null, null);
     }
 
     private static JourneyInfo info(JourneyEntity e, String stage) {
