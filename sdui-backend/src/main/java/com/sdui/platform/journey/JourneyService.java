@@ -18,6 +18,7 @@ import com.sdui.platform.json.Jn;
 import com.sdui.platform.security.StepTokenService;
 import com.sdui.platform.upload.UploadService;
 import com.sdui.platform.validation.AsyncValidator;
+import com.sdui.platform.validation.DynamicOptionValidator;
 import com.sdui.platform.validation.ScreenSanitizer;
 import com.sdui.platform.validation.ServerValidator;
 import java.util.HashMap;
@@ -61,12 +62,15 @@ public class JourneyService {
     private final PinnedConfig pinned;
     private final OutcomeResolver outcomes;
     private final FailedJobDetector failedJobs;
+    private final ClientCapabilities capabilities;
+    private final DynamicOptionValidator dynamicOptions;
 
     public JourneyService(JourneyStore store, ConfigCatalog catalog, RuntimeService runtime, TaskService tasks,
                           ScreenSanitizer sanitizer, ServerValidator validator, StepTokenService tokens,
                           AuditService audit, UploadService uploads, Map<String, AsyncValidator> asyncValidators,
                           PinnedConfig pinned,
-                          OutcomeResolver outcomes, FailedJobDetector failedJobs) {
+                          OutcomeResolver outcomes, FailedJobDetector failedJobs,
+                          ClientCapabilities capabilities, DynamicOptionValidator dynamicOptions) {
         this.store = store;
         this.catalog = catalog;
         this.runtime = runtime;
@@ -80,6 +84,8 @@ public class JourneyService {
         this.pinned = pinned;
         this.outcomes = outcomes;
         this.failedJobs = failedJobs;
+        this.capabilities = capabilities;
+        this.dynamicOptions = dynamicOptions;
     }
 
     // ------------------------------------------------------------------ start / resume
@@ -117,7 +123,7 @@ public class JourneyService {
     public JourneyResponse submit(String journeyId, String taskId, String stepToken, SubmitRequest req) {
         JourneyEntity e = store.require(journeyId);
         Task task = requireCurrentTask(e, taskId, stepToken);
-        JsonNode screen = pinned.screen(e, task.getFormKey());
+        JsonNode screen = screenFor(e, task.getFormKey());
 
         // The action must be declared on THIS screen. "validate: false" comes from our config, never from the client.
         JsonNode action = findAction(screen, req.actionId());
@@ -131,7 +137,10 @@ public class JourneyService {
         ObjectNode candidate = sanitizer.apply(sections, store.data(e), req.data(), journeyId);
 
         if (action.path("validate").asBoolean(true)) {
-            List<FieldError> errors = validator.validate(sections, candidate);
+            List<FieldError> errors = new java.util.ArrayList<>(validator.validate(sections, candidate));
+            // R5: options from an API data source are checked against what that source returns now
+            errors.addAll(dynamicOptions.check(sections, candidate,
+                    errors.stream().map(FieldError::path).collect(java.util.stream.Collectors.toSet())));
             if (!errors.isEmpty()) {
                 audit.record(journeyId, "VALIDATION_FAILED", task.getTaskDefinitionKey(), errors.size() + " field(s)");
                 // Same task again, with the submitted values echoed back so the client keeps what the user typed.
@@ -157,7 +166,7 @@ public class JourneyService {
     public JourneyResponse back(String journeyId, String taskId, String stepToken) {
         JourneyEntity e = store.require(journeyId);
         Task task = requireCurrentTask(e, taskId, stepToken);
-        JsonNode meta = pinned.screen(e, task.getFormKey()).path("meta");
+        JsonNode meta = screenFor(e, task.getFormKey()).path("meta");
         List<String> history = store.history(e);
         if (!meta.path("allowBack").asBoolean(true) || history.isEmpty()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "BACK_NOT_ALLOWED", "You cannot go back from this step.");
@@ -179,7 +188,7 @@ public class JourneyService {
     public JourneyResponse action(String journeyId, String taskId, String stepToken, String actionId) {
         JourneyEntity e = store.require(journeyId);
         Task task = requireCurrentTask(e, taskId, stepToken);
-        JsonNode action = findAction(pinned.screen(e, task.getFormKey()), actionId);
+        JsonNode action = findAction(screenFor(e, task.getFormKey()), actionId);
         if (action == null || !"CALL_API".equals(action.path("type").asText())) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "UNKNOWN_ACTION", "This action is not available on this screen.");
         }
@@ -198,7 +207,7 @@ public class JourneyService {
             throw stale();
         }
         checkSize(data);
-        JsonNode sections = pinned.screen(e, task.getFormKey()).get("sections");
+        JsonNode sections = screenFor(e, task.getFormKey()).get("sections");
         store.setData(e, sanitizer.apply(sections, store.data(e), data, journeyId));
     }
 
@@ -249,7 +258,7 @@ public class JourneyService {
 
     /** Screen template (product override, then shared) + journey data + a fresh step token for this task. */
     private ObjectNode buildScreen(JourneyEntity e, Task task, JsonNode data) {
-        ObjectNode screen = pinned.screen(e, task.getFormKey()).deepCopy();   // never mutate the cached tree
+        ObjectNode screen = screenFor(e, task.getFormKey()).deepCopy();   // never mutate the cached tree
         screen.set("data", Jn.deepMerge(screen.get("data"), data));
         screen.put("taskId", task.getId());
         screen.put("stepToken", tokens.issue(e.getId(), task.getId()));
@@ -291,6 +300,11 @@ public class JourneyService {
     }
 
     // ------------------------------------------------------------------ helpers
+
+    /** F1: the screen of this journey, adapted to the components the calling client can render (see ClientCapabilities). */
+    private JsonNode screenFor(JourneyEntity e, String formKey) {
+        return capabilities.adapt(pinned.screen(e, formKey));
+    }
 
     private Task activeTask(JourneyEntity e) {
         if (e.getProcessInstanceId() == null) {

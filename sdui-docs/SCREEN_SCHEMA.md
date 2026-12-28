@@ -153,7 +153,7 @@ A param whose JsonLogic value is empty stops the request (the list stays empty).
 { "filterBy": "country", "options": [ { "value": "KA", "label": "Karnataka", "country": "IN" } ] }
 ```
 
-The server validates a submitted value against **static** options only (a choice outside them gives an error).
+The server validates a submitted value against **static** options and against **api** options (it reads the data source again with the submitted parameters, R5). Options from a **data** path are not checked yet.
 
 ## 7. Rules for authors
 
