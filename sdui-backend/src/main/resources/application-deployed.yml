@@ -10,7 +10,7 @@ flowable:
   database-schema-update: ${FLOWABLE_DATABASE_SCHEMA_UPDATE:true}
 sdui:
   security:
-    step-token-secret: ${SDUI_STEP_TOKEN_SECRET}
+    step-token-secret: ${SDUI_STEP_TOKEN_SECRET:}
     step-token-ttl: ${SDUI_STEP_TOKEN_TTL:60m}
   config:
     cache-enabled: true
@@ -25,3 +25,11 @@ sdui:
     issuer-uri: ${SDUI_OIDC_ISSUER_URI}
     jwk-set-uri: ${SDUI_OIDC_JWK_SET_URI:}
     audience: ${SDUI_OIDC_AUDIENCE:sdui-api}
+  vault:
+    enabled: ${SDUI_VAULT_ENABLED:true}
+    addr: ${VAULT_ADDR:http://localhost:8200}
+    token: ${VAULT_TOKEN:}
+    role-id: ${VAULT_ROLE_ID:}
+    secret-id: ${VAULT_SECRET_ID:}
+    namespace: ${VAULT_NAMESPACE:}
+  allow-mock-adapters: ${SDUI_ALLOW_MOCK_ADAPTERS:false}
