@@ -20,7 +20,7 @@
     <!-- V11: one Java version. The parent derives maven.compiler.release from this. -->
     <java.version>21</java.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <flowable.version>7.2.0</flowable.version>
+    <flowable.version>8.0.0</flowable.version>
     <jsonlogic.version>1.1.0</jsonlogic.version>
     <!-- Reserved for later gaps (B11 resilience, O7 OpenAPI). Not used by any dependency yet. -->
     <resilience4j.version>2.3.0</resilience4j.version>
