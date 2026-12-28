@@ -1,0 +1,8 @@
+{
+  "_comment": "Single list of validation rule names (R2). The backend lint and startup check read it. Add a name here AND in ServerValidator.check and the frontend validators.",
+  "validationRules": [
+    "required", "minLength", "maxLength", "min", "max", "pattern", "email", "phone",
+    "minDate", "maxDate", "minItems", "maxItems", "fileType", "fileSize", "equalsField",
+    "custom", "async"
+  ]
+}
