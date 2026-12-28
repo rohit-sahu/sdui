@@ -22,7 +22,7 @@ baseline work (section B) is done.
 | ID | Earlier statement | Correct statement | Status |
 |---|---|---|---|
 | A1 | "35 component types" (FEATURES, PROJECT_PLAN, ARCHITECTURE) | The registry has **34** types. | In progress |
-| A2 | For BPMN or DMN changes, running journeys keep their old version | BPMN versions are pinned, which is Flowable's standard behaviour. BPMN and DMN deploy separately here, so a running journey may evaluate the **latest DMN**. Not verified. | Open |
+| A2 | For BPMN or DMN changes, running journeys keep their old version | BPMN versions are pinned, which is Flowable's standard behaviour. BPMN and DMN deploy separately here, so a running journey may evaluate the **latest DMN**. Not verified. | In progress |
 | A3 | The error summary links to every invalid field | Links only work for components whose element id matches `f-<path>`. Radio groups, checkbox groups, repeater-level errors and file fields do not match, so those links do nothing. | Open |
 | A4 | LOCAL_SETUP and TESTING give expected outputs such as `BUILD SUCCESS` | These were written without running anything. | Open |
 | A5 | The second product (`AUTO_LOAN`) proves "configuration only" | It overrides one screen and reuses the same process. It shows the mechanism, but not a product with different fields or flow. | Open |
@@ -59,7 +59,7 @@ baseline work (section B) is done.
 | S8 | The default step-token secret is for development only. It has one key and no key id, so rotation is not smooth. | P0 | Open |
 | S9 | No security headers (CSP, nosniff, Referrer-Policy) | P1 | Open |
 | S10 | CORS sets `allowCredentials(true)` although no cookie auth exists. Revisit with CSRF once auth arrives. | P1 | In progress |
-| S11 | No dependency, container or SBOM scanning | P1 | Open |
+| S11 | No dependency, container or SBOM scanning | P1 | In progress |
 | S12 | Consent is a boolean only, with no text version, timestamp or source. A problem in regulated products. | P1 | Open |
 | S13 | The audit table has no actor, IP address or correlation id | P1 | Open |
 | S14 | No step-up authentication (OTP) before a sensitive final submit | P1 | Open |
@@ -68,7 +68,7 @@ baseline work (section B) is done.
 
 | ID | Gap | Priority | Status |
 |---|---|---|---|
-| B1 | Screens are not versioned or pinned per journey. A deployment changes screens for journeys in progress. | P0 | Open |
+| B1 | Screens are not versioned or pinned per journey. A deployment changes screens for journeys in progress. | P0 | In progress |
 | B2 | `NAVIGATE` behaves like `SUBMIT` and ignores `target`. No jump or "edit from summary". Back is a simple stack of user tasks. | P1 | Open |
 | B3 | `CALL_API` actions have no handlers (for example OTP resend) | P1 | Open |
 | B4 | Back does not undo service tasks, so the credit check runs again going forward. Delegates are not designed to be idempotent. | P1 | Open |

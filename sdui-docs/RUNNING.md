@@ -109,7 +109,7 @@ There is no H2 web console. Use mode D when you need to look at data.
 | You changed | Do this |
 |---|---|
 | Screen, product or data-source JSON | Rebuild resources and set `SDUI_CONFIG_CACHE_ENABLED=false`, or restart |
-| BPMN or DMN | Restart. Flowable deploys the change as a new version. Running journeys keep the old version. |
+| BPMN or DMN | Restart. Flowable deploys the change as a new version. Running journeys keep the old BPMN. Whether they keep the old DMN is unverified (see KNOWN_GAPS A2). |
 | Java code | Restart |
 | Flyway migration | Restart. Never edit an applied migration; add `V2__...sql`. |
 | Frontend code | Vite hot-reloads |
