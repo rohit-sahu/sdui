@@ -1,0 +1,49 @@
+name: docker
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build backend image
+        run: docker build -t sdui-backend:ci sdui-backend
+
+      - name: Build frontend image
+        run: docker build -t sdui-web:ci sdui-platform
+
+      # nginx resolves the "backend" host at startup, so point it at localhost for this check.
+      - name: Frontend security headers are present
+        run: |
+          docker run -d --name web --add-host backend:127.0.0.1 -p 8081:80 sdui-web:ci
+          sleep 3
+          curl -sSI http://localhost:8081/ | tee headers.txt
+          grep -qi '^content-security-policy:' headers.txt
+          grep -qi '^x-content-type-options: nosniff' headers.txt
+          grep -qi '^referrer-policy:' headers.txt
+          grep -qi '^x-frame-options:' headers.txt
+
+      # Check https://github.com/aquasecurity/trivy-action for the current tag.
+      - name: Scan backend image
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: sdui-backend:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+      - name: Scan frontend image
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: sdui-web:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'

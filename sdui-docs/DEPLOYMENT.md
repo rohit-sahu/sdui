@@ -1,5 +1,7 @@
 # Deployment
 
+> **Update:** Dockerfiles, `nginx.conf` and `docker-compose.full.yml` now exist in the repository (O1). They are unverified until the `docker` workflow is green and the stack has been run once. The templates below are older copies: prefer the files in the repository.
+
 > **Status:** the generated projects contain **no** Dockerfile, Kubernetes manifests or CI pipeline.
 > The files below are **templates** to review, adapt and test. They have not been run.
 > Do not deploy to a real environment before the P0 items in [PROJECT_PLAN](PROJECT_PLAN.md), especially authentication.
@@ -44,7 +46,7 @@ Keep `VITE_API_URL` empty and serve `/api` from the same origin as the static fi
 
 | Variable | Production value |
 |---|---|
-| `SPRING_PROFILES_ACTIVE` | `postgres` |
+| `SPRING_PROFILES_ACTIVE` | `prod` (loads `application-deployed.yml` and enables SecretGuard. The `postgres` profile does neither.) |
 | `DB_URL`, `DB_USER`, `DB_PASSWORD` | Your database. Take the password from a secret store. |
 | `SDUI_STEP_TOKEN_SECRET` | Random 32+ characters, identical on all instances (`openssl rand -base64 48`) |
 | `SDUI_UPLOADS_DIR` | A path on shared storage |
@@ -139,8 +141,8 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
     environment:
-      SPRING_PROFILES_ACTIVE: postgres
-      DB_URL: jdbc:postgresql://postgres:5432/sdui
+      SPRING_PROFILES_ACTIVE: prod
+      SDUI_CORS_ALLOWED_ORIGINS: http://localhost:8081      DB_URL: jdbc:postgresql://postgres:5432/sdui
       DB_USER: sdui
       DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
       SDUI_STEP_TOKEN_SECRET: ${SDUI_STEP_TOKEN_SECRET:?set SDUI_STEP_TOKEN_SECRET}
@@ -193,7 +195,7 @@ Use `/actuator/health` for readiness (initial delay about 30 s) and liveness (ab
 | Change | Process | Effect on journeys in progress |
 |---|---|---|
 | Code only | Build, test, deploy | None |
-| Screen JSON | Deploy a new backend | **Takes effect immediately** (no screen version pinning yet). Keep changes backward compatible: do not rename `bind` paths or remove required fields without a plan. |
+| Screen JSON | Deploy a new backend | New journeys use the new screens. Running journeys keep the screens they started with (config pinning, ADR-0002; unverified until CI is green). Product routing is not pinned yet. Keep changes backward compatible: do not rename `bind` paths or remove required fields without a plan. |
 | BPMN or DMN | Deploy a new backend | New definitions apply to **new** journeys. Running ones finish on their old version. |
 | New product | Add a product folder, deploy | None |
 | Database | New Flyway migration | Runs at startup |

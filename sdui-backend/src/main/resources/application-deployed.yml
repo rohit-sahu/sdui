@@ -3,6 +3,9 @@ spring:
     url: ${DB_URL}
     username: ${DB_USER}
     password: ${DB_PASSWORD}
+server:
+  # S3: read the client address from X-Forwarded-For when the proxy has a private address, so limits apply per client.
+  forward-headers-strategy: native
 flowable:
   database-schema-update: ${FLOWABLE_DATABASE_SCHEMA_UPDATE:true}
 sdui:
@@ -15,3 +18,5 @@ sdui:
     dir: ${SDUI_UPLOADS_DIR}
   cors:
     allowed-origins: ${SDUI_CORS_ALLOWED_ORIGINS}
+  rate-limit:
+    enabled: ${SDUI_RATE_LIMIT_ENABLED:true}

@@ -44,6 +44,7 @@ baseline work (section B) is done.
 | V11 | `pom.xml` mixed Java 17 (`java.version`) with 21 (`maven.compiler.*`, `release`). Docs and CI said 17. | P0 | Confirmed | In progress |
 | V12 | `spring-boot.version` was overridden to 3.4.1 while the parent is 3.5.16, and it also pinned the Boot plugin. Several version properties were unused. | P1 | Confirmed | In progress |
 | V13 | `spring-boot-maven-plugin` was only in `pluginManagement`, so `mvn package` may not produce an executable jar. | P1 | Suspected | In progress |
+| V14 | `sdui-platform/pnpm-workspace.yaml` contains the placeholder `allowBuilds: esbuild: set this to true or false`. It may break or be ignored by `pnpm install`, depending on the pnpm version. | P1 | Suspected | Open |
 
 ## C. Security
 
@@ -51,7 +52,7 @@ baseline work (section B) is done.
 |---|---|---|---|
 | S1 | No authentication or authorisation. A journey id (UUID) is the only access key. | P0 | Open |
 | S2 | `GET /current` gives a fresh step token to anyone with the id. `/draft`, `/validate` and `/documents` need no token and no auth. | P0 | Open |
-| S3 | No rate limiting on journey start, `/validate` or uploads. A future `CALL_API` handler could trigger SMS or email. | P0 | Open |
+| S3 | No rate limiting on journey start, `/validate` or uploads. A future `CALL_API` handler could trigger SMS or email. | P0 | In progress |
 | S4 | Uploads have no malware scan, use local disk, have no per-journey quota or cleanup, and no endpoint to retrieve a file | P0 | Open |
 | S5 | Personal data is stored in clear text in `data_json` and in upload files | P0 | Open |
 | S6 | `sensitive: true` only turns off browser autocomplete. The server returns sensitive values (for example the full PAN) in every response. | P0 | Open |
@@ -61,7 +62,7 @@ baseline work (section B) is done.
 | S10 | CORS sets `allowCredentials(true)` although no cookie auth exists. Revisit with CSRF once auth arrives. | P1 | In progress |
 | S11 | No dependency, container or SBOM scanning | P1 | In progress |
 | S12 | Consent is a boolean only, with no text version, timestamp or source. A problem in regulated products. | P1 | Open |
-| S13 | The audit table has no actor, IP address or correlation id | P1 | Open |
+| S13 | The audit table has no actor, IP address or correlation id | P1 | In progress |
 | S14 | No step-up authentication (OTP) before a sensitive final submit | P1 | Open |
 
 ## D. Backend and flow
@@ -128,7 +129,7 @@ baseline work (section B) is done.
 |---|---|---|---|
 | O1 | No Dockerfile, Compose, Kubernetes or CI in the repositories. The DEPLOYMENT.md versions are untested templates. | P0 | In progress |
 | O2 | No lint or format tooling (ESLint, Prettier, Checkstyle or Spotless), no pre-commit hooks, no `.env.example`, no LICENSE, CHANGELOG, CODEOWNERS or ADR folder | P1 | Open |
-| O3 | No metrics, tracing, structured logs or correlation id. Health check is basic. | P1 | Open |
+| O3 | No metrics, tracing, structured logs or correlation id. Health check is basic. | P1 | In progress |
 | O4 | No retention or clean-up for journeys, uploads or Flowable history | P1 | Open |
 | O5 | Multi-instance issues: uploads need shared storage, the config cache is per instance, and `flowable.database-schema-update=true` lets every node upgrade the schema at startup | P1 | In progress |
 | O6 | No load or performance tests. The p95 target of 300 ms is unmeasured. | P1 | Open |
@@ -137,6 +138,7 @@ baseline work (section B) is done.
 | O9 | Configuration ships inside the jar, so a screen or rule change needs a full backend deploy | P1 | Open |
 | O10 | No Studio, JSON Schema, publish workflow, diff, rollback, simulation mode, rule builder or DMN decision audit | P2 | Open |
 | O11 | `application-deployed.yml` sat in `src/main/` instead of `src/main/resources/`, so the stage and prod profiles loaded none of its settings. | P0 | In progress |
+| O12 | DEPLOYMENT.md told operators to run with `SPRING_PROFILES_ACTIVE=postgres`. Only `prod`, `stage` or `deployed` load `application-deployed.yml` and enable SecretGuard, so a deployment as documented would use the development secret. | P0 | In progress |
 
 ## H. Documentation
 

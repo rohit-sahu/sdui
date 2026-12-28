@@ -127,3 +127,6 @@ http-client.private.env.json
 .idea/kubernetes/configs/kubeconfig_*
 # Keep the Maven wrapper jar if the wrapper type creates one
 !**/.mvn/wrapper/maven-wrapper.jar
+
+# Local secrets for docker compose
+.env
