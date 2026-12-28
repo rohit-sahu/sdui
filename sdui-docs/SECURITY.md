@@ -31,6 +31,10 @@
 | Audit events without form data | `AuditService` | Personal data in the audit table |
 | CORS limited to configured origins | `WebConfig` | Cross-origin calls from other sites |
 | Optimistic locking on journeys | `JourneyEntity.@Version` | Lost updates |
+| Per-client rate limit on start, validate, upload and action. Off in development, on in the deployed profile (unverified) | `RateLimitFilter` | Spam and cost abuse. Per instance only. |
+| Hardening headers on API responses, CSP and headers on the frontend (unverified) | `SecurityHeadersFilter`, `nginx.conf` | Content sniffing, framing, script injection |
+| Refuses the development step-token secret in stage, prod and deployed (unverified) | `SecretGuard` | Forgeable tokens in production |
+| Correlation id in logs and `X-Request-Id` (unverified) | `CorrelationIdFilter` | Untraceable incidents |
 
 ## 3. Trust boundaries
 
@@ -52,6 +56,8 @@ flowchart LR
 ```
 
 ## 4. Known gaps (do these before real users)
+
+> The current, authoritative list is [KNOWN_GAPS](KNOWN_GAPS.md). This table is an older summary and its numbers differ from the register IDs.
 
 | # | Gap | Impact | Fix |
 |---|---|---|---|

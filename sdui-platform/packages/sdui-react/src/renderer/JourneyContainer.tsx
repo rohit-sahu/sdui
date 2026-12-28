@@ -14,6 +14,7 @@ import { ConfirmDialog } from '../ui/shared/ConfirmDialog';
 
 // B5: stop polling a background step after this long and offer a retry
 const PROCESSING_TIMEOUT_MS = 60000;
+const UPDATE_REQUIRED = { key: 'error.updateRequired', default: 'Your app version cannot show this step. Please update the app and try again.' };
 
 export interface JourneyContainerProps {
   api: ApiClient;
@@ -40,8 +41,8 @@ export function JourneyContainer(props: JourneyContainerProps) {
     try {
       const id = journeyId ?? journeyRef.current;
       setResp(id ? await api.current(id) : await api.start({ productCode, channel, locale, context }));
-    } catch {
-      setFatal(t({ key: 'error.load', default: 'We could not load your application. Please try again.' }));
+    } catch (e) {
+      setFatal(e instanceof ApiError && e.status === 426 ? t(UPDATE_REQUIRED) : t({ key: 'error.load', default: 'We could not load your application. Please try again.' }));
     }
   }, [api, journeyId, productCode, channel, locale]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -117,6 +118,7 @@ function JourneyScreen({ response, api, onResponse, onExit }: {
       onResponse(await fn());
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) { onResponse(await api.current(journeyId)); return; } // stale step
+      if (e instanceof ApiError && e.status === 426) { setBanner({ severity: 'error', text: t(UPDATE_REQUIRED) }); return; }
       setBanner({ severity: 'error', text: t({ key: 'error.generic', default: 'Something went wrong. Please try again.' }) });
     } finally {
       formRef.current.setSubmitting(false);
