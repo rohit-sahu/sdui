@@ -57,7 +57,7 @@ baseline work (section B) is done.
 | S6 | `sensitive: true` only turns off browser autocomplete. The server returns sensitive values (for example the full PAN) in every response. | P0 | Open |
 | S7 | `Idempotency-Key` is ignored. The client builds it as `taskId:actionId`, which repeats on a retry after a 422, so persisting keys later would clash. | P1 | Open |
 | S8 | The default step-token secret is for development only. It has one key and no key id, so rotation is not smooth. | P0 | In progress |
-| S9 | No security headers (CSP, nosniff, Referrer-Policy) | P1 | Open |
+| S9 | No security headers (CSP, nosniff, Referrer-Policy) | P1 | In progress |
 | S10 | CORS sets `allowCredentials(true)` although no cookie auth exists. Revisit with CSRF once auth arrives. | P1 | In progress |
 | S11 | No dependency, container or SBOM scanning | P1 | In progress |
 | S12 | Consent is a boolean only, with no text version, timestamp or source. A problem in regulated products. | P1 | Open |
@@ -92,13 +92,13 @@ baseline work (section B) is done.
 |---|---|---|---|
 | R1 | Client and server rules can drift. The shared vector test exists for Java only. The frontend version is a snippet in TESTING.md, not generated. | P0 | In progress |
 | R2 | **Unknown rule names are ignored on both sides.** A typo such as `minLenght` passes silently, and lint does not catch it. | P0 | In progress |
-| R3 | An unevaluable rule is permissive on the client but invalid on the server, so a user can pass the client check and fail on the server | P1 | Open |
-| R4 | The server does not coerce types, so `"5"` stays a string. `email`, `phone` and `date` have no format check unless a rule is added. | P1 | Open |
+| R3 | An unevaluable rule is permissive on the client but invalid on the server, so a user can pass the client check and fail on the server | P1 | In progress |
+| R4 | The server does not coerce types, so `"5"` stays a string. `email`, `phone` and `date` have no format check unless a rule is added. | P1 | In progress |
 | R5 | The server checks submitted options only against **static** data sources. API and data-path options are not checked. | P1 | Open |
 | R6 | Only the first failing rule per field is reported. Messages have no parameters. No whole-application validation across screens. | P2 | Open |
 | R7 | Async validators return only a boolean. No timeout, no caching, no custom message. | P1 | Open |
 | R8 | Rule scope supports one repeater level. Nested repeaters are not handled. | P2 | Open |
-| R9 | Dates are compared as ISO text. Client and server time zones can differ, and date and datetime formats are not validated. | P1 | Open |
+| R9 | Dates are compared as ISO text. Client and server time zones can differ, and date and datetime formats are not validated. | P1 | In progress |
 | R10 | JavaScript and Java truthiness differ for some values (empty array, `"0"`) | P2 | Open |
 | R11 | `registerValidator` works on the client only | P2 | Open |
 

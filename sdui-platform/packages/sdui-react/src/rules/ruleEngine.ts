@@ -43,3 +43,20 @@ export function resolveParams(params: Record<string, unknown> | undefined, data:
   if (!params) return {};
   return Object.fromEntries(Object.entries(params).map(([k, v]) => [k, isLogic(v) ? evalRule(v, data, undefined) : v]));
 }
+
+/**
+ * R3: a `custom` validation rule that cannot be evaluated counts as INVALID, like the server.
+ * A null or undefined result counts as valid, like the server. Visibility and state rules keep using evalRule().
+ */
+export function evalCustomRule(expr: Expr | undefined | null, data: unknown): boolean {
+  if (expr === undefined || expr === null) return true;
+  if (typeof expr === 'boolean') return expr;
+  try {
+    const r = jsonLogic.apply(expr as any, data);
+    if (r === undefined || r === null) return true;
+    return Array.isArray(r) ? r.length > 0 : Boolean(r);
+  } catch (e) {
+    console.warn('[sdui] custom rule could not be evaluated and is treated as invalid', expr, e);
+    return false;
+  }
+}

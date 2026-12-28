@@ -1,6 +1,6 @@
 import type { ComponentDef, FileMeta, I18nText, ValidationRule, Values } from '../schema/types';
 import { getIn, isEmpty, joinPath, matchesAccept, resolveDate, setIn } from '../utils';
-import { evalRule } from '../rules/ruleEngine';
+import { evalCustomRule, evalRule } from '../rules/ruleEngine';
 import { buildRuleData, isEnabled, isRequired, isVisible, type Scope } from '../rules/state';
 
 type Check = (rule: ValidationRule, value: unknown, data: Values) => boolean; // true = valid
@@ -22,7 +22,8 @@ export const validators: Record<string, Check> = {
   fileType: (r, v) => files(v).every((f) => matchesAccept(f, String(r.value))),
   fileSize: (r, v) => files(v).every((f) => f.size <= n(r.value) * 1024 * 1024),
   equalsField: (r, v, d) => v === getIn(d, r.field),
-  custom: (r, _v, d) => Boolean(evalRule(r.expr, d, true)),
+  // R3: an expression that cannot be evaluated is INVALID (same as the server)
+  custom: (r, _v, d) => evalCustomRule(r.expr, d),
   async: () => true, // runs on blur via runtime.validateAsync
 };
 
@@ -30,8 +31,21 @@ export const registerValidator = (name: string, fn: Check) => { validators[name]
 
 const DEFAULT_REQUIRED: I18nText = { key: 'validation.required', default: 'This field is required' };
 
-export function validateField(def: ComponentDef, value: unknown, data: Values): I18nText | null {
+// R4: components of type email and phone are checked even when the screen has no explicit rule (the server does the same).
+const IMPLICIT_EMAIL: ValidationRule = { rule: 'email', message: { key: 'validation.email', default: 'Enter a valid email address' } };
+const IMPLICIT_PHONE: ValidationRule = { rule: 'phone', message: { key: 'validation.phone', default: 'Enter a valid phone number' } };
+
+function effectiveRules(def: ComponentDef): ValidationRule[] {
   const rules = def.validations ?? [];
+  const has = (name: string) => rules.some((r) => r.rule === name);
+  const extra: ValidationRule[] = [];
+  if (def.type === 'email' && !has('email')) extra.push(IMPLICIT_EMAIL);
+  if (def.type === 'phone' && !has('phone') && !has('pattern')) extra.push(IMPLICIT_PHONE);
+  return extra.length ? [...rules, ...extra] : rules;
+}
+
+export function validateField(def: ComponentDef, value: unknown, data: Values): I18nText | null {
+  const rules = effectiveRules(def);
   if (isRequired(def, data) && isEmpty(value)) return rules.find((r) => r.rule === 'required')?.message ?? DEFAULT_REQUIRED;
   for (const r of rules) {
     if (r.rule === 'required' || r.rule === 'async') continue;

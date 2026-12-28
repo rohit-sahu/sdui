@@ -89,11 +89,11 @@ Implementations: `FE:packages/sdui-react/src/rules/ruleEngine.ts` and `BE:.../ru
 
 | Topic | Client | Server |
 |---|---|---|
-| A rule that cannot be evaluated | Uses a permissive fallback (visible, enabled, valid) and logs a warning | A `custom` validation rule counts as **invalid** (fail closed). Visibility and state rules use the same fallback as the client. |
+| A rule that cannot be evaluated | Visibility and state rules use a permissive fallback and log a warning. A `custom` validation rule counts as **invalid** (R3). | A `custom` validation rule counts as **invalid** (fail closed). Visibility and state rules use the same fallback as the client. |
 | Numbers | JavaScript numbers | Doubles. Whole results are written back as integers. |
 | Type and option checks | none | Numeric components must hold numbers. Choice components with static options must hold one of them. |
-| Date comparison | ISO text | ISO text |
-| `custom` validators registered with `registerValidator` | Work | **Do not exist**. Add the same logic on the server. |
+| Date comparison | ISO text | Parsed and compared as dates. A malformed date or a missing limit is invalid (R9). `today` uses the server default time zone: not configurable yet. |
+| Format checks | `email` and `phone` components get a default check when the screen has no explicit rule (R4) | The same default checks, plus a format check for `date`, `time` and `datetime` values || `custom` validators registered with `registerValidator` | Work | **Do not exist**. Add the same logic on the server. |
 
 ## 7. Computed fields
 
