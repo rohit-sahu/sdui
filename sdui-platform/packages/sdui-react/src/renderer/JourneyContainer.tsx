@@ -12,6 +12,9 @@ import { Button } from '../ui/shared/Button';
 import { Spinner } from '../ui/shared/Spinner';
 import { ConfirmDialog } from '../ui/shared/ConfirmDialog';
 
+// B5: stop polling a background step after this long and offer a retry
+const PROCESSING_TIMEOUT_MS = 60000;
+
 export interface JourneyContainerProps {
   api: ApiClient;
   productCode: string;
@@ -29,11 +32,14 @@ export function JourneyContainer(props: JourneyContainerProps) {
   const [resp, setResp] = useState<JourneyResponse>();
   const [fatal, setFatal] = useState<string>();
   const started = useRef(false);
+  const journeyRef = useRef<string>();      // B5: Retry resumes THIS journey instead of starting a new one
+  const processingSince = useRef<number>(); // B5: when we began waiting for a background step
 
   const load = useCallback(async () => {
     setFatal(undefined);
     try {
-      setResp(journeyId ? await api.current(journeyId) : await api.start({ productCode, channel, locale, context }));
+      const id = journeyId ?? journeyRef.current;
+      setResp(id ? await api.current(id) : await api.start({ productCode, channel, locale, context }));
     } catch {
       setFatal(t({ key: 'error.load', default: 'We could not load your application. Please try again.' }));
     }
@@ -41,9 +47,16 @@ export function JourneyContainer(props: JourneyContainerProps) {
 
   useEffect(() => { if (!started.current) { started.current = true; void load(); } }, [load]);
 
-  // async backend step → poll (replace with SSE when available)
+  // async backend step → poll (replace with SSE when available). B5: give up after PROCESSING_TIMEOUT_MS.
   useEffect(() => {
-    if (resp?.status !== 'PROCESSING') return;
+    journeyRef.current = resp?.journey.id ?? journeyRef.current;
+    if (resp?.status !== 'PROCESSING') { processingSince.current = undefined; return; }
+    processingSince.current ??= Date.now();
+    if (Date.now() - processingSince.current > PROCESSING_TIMEOUT_MS) {
+      processingSince.current = undefined;
+      setFatal(t({ key: 'journey.processingTimeout', default: 'This is taking longer than expected. Please try again.' }));
+      return;
+    }
     const h = setTimeout(() => api.current(resp.journey.id).then(setResp).catch(() => setFatal(t('error.generic'))), resp.pollAfterMs ?? 1500);
     return () => clearTimeout(h);
   }, [resp, api]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -58,6 +71,10 @@ export function JourneyContainer(props: JourneyContainerProps) {
   if (fatal) return <AlertBox severity="error" title={fatal}><Button onClick={() => void load()}>{t('common.retry')}</Button></AlertBox>;
   if (!resp || (resp.status === 'PROCESSING' && !resp.screen)) {
     return <div className="sdui-processing"><Spinner /><p>{t(resp?.message ?? { key: 'journey.processing', default: 'Please wait…' })}</p></div>;
+  }
+  // B5/B7: a background step failed for good (the server set the journey to ERROR)
+  if (resp.status === 'ERROR') {
+    return <AlertBox severity="error">{t(resp.message ?? { key: 'journey.error', default: 'We could not complete this step. Please contact support.' })}</AlertBox>;
   }
   if (!resp.screen) return null;
 

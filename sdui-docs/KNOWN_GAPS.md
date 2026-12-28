@@ -56,7 +56,7 @@ baseline work (section B) is done.
 | S5 | Personal data is stored in clear text in `data_json` and in upload files | P0 | Open |
 | S6 | `sensitive: true` only turns off browser autocomplete. The server returns sensitive values (for example the full PAN) in every response. | P0 | Open |
 | S7 | `Idempotency-Key` is ignored. The client builds it as `taskId:actionId`, which repeats on a retry after a 422, so persisting keys later would clash. | P1 | Open |
-| S8 | The default step-token secret is for development only. It has one key and no key id, so rotation is not smooth. | P0 | Open |
+| S8 | The default step-token secret is for development only. It has one key and no key id, so rotation is not smooth. | P0 | In progress |
 | S9 | No security headers (CSP, nosniff, Referrer-Policy) | P1 | Open |
 | S10 | CORS sets `allowCredentials(true)` although no cookie auth exists. Revisit with CSRF once auth arrives. | P1 | In progress |
 | S11 | No dependency, container or SBOM scanning | P1 | In progress |
@@ -71,11 +71,11 @@ baseline work (section B) is done.
 | B1 | Screens are not versioned or pinned per journey. A deployment changes screens for journeys in progress. | P0 | In progress |
 | B2 | `NAVIGATE` behaves like `SUBMIT` and ignores `target`. No jump or "edit from summary". Back is a simple stack of user tasks. | P1 | Open |
 | B3 | `CALL_API` actions have no handlers (for example OTP resend) | P1 | Open |
-| B4 | Back does not undo service tasks, so the credit check runs again going forward. Delegates are not designed to be idempotent. | P1 | Open |
-| B5 | `PROCESSING` has no timeout and no failed-job detection. A dead-lettered job leaves the user polling forever. The shipped flow has no async task, so this path was never exercised. | P1 | Open |
+| B4 | Back does not undo service tasks, so the credit check runs again going forward. Delegates are not designed to be idempotent. | P1 | In progress |
+| B5 | `PROCESSING` has no timeout and no failed-job detection. A dead-lettered job leaves the user polling forever. The shipped flow has no async task, so this path was never exercised. | P1 | In progress |
 | B6 | `FlowableObjectNotFoundException` maps to 409 `STALE_STEP`, so a wrong `processKey` looks like a stale step. Nothing checks `processKey`, `formKey` screens or routing at startup. A failing routing rule returns 500. | P0 | In progress |
-| B7 | `ERROR` and `REDIRECT` statuses are never produced | P2 | Open |
-| B8 | `COMPLETED` has no outcome, so the host app cannot tell approved from rejected | P1 | Open |
+| B7 | `ERROR` and `REDIRECT` statuses are never produced | P2 | In progress |
+| B8 | `COMPLETED` has no outcome, so the host app cannot tell approved from rejected | P1 | In progress |
 | B9 | No journey lifecycle: no expiry, abandon, cancel or reopen. No timers, reminders or session expiry. | P1 | Open |
 | B10 | No support or admin API (timeline, find a journey, retry a failed job). SQL only. | P1 | Open |
 | B11 | `CreditCheckDelegate`, `SubmitApplicationDelegate` and `PanVerifier` are placeholders. No connector framework, outbox or event publishing, and no hand-off to a core system. | P0 | Open |
@@ -130,12 +130,13 @@ baseline work (section B) is done.
 | O2 | No lint or format tooling (ESLint, Prettier, Checkstyle or Spotless), no pre-commit hooks, no `.env.example`, no LICENSE, CHANGELOG, CODEOWNERS or ADR folder | P1 | Open |
 | O3 | No metrics, tracing, structured logs or correlation id. Health check is basic. | P1 | Open |
 | O4 | No retention or clean-up for journeys, uploads or Flowable history | P1 | Open |
-| O5 | Multi-instance issues: uploads need shared storage, the config cache is per instance, and `flowable.database-schema-update=true` lets every node upgrade the schema at startup | P1 | Open |
+| O5 | Multi-instance issues: uploads need shared storage, the config cache is per instance, and `flowable.database-schema-update=true` lets every node upgrade the schema at startup | P1 | In progress |
 | O6 | No load or performance tests. The p95 target of 300 ms is unmeasured. | P1 | Open |
 | O7 | No OpenAPI spec. `types.ts` and `Dto.java` are hand-written and can drift. No contract tests. | P1 | Open |
 | O8 | No PowerShell generator. Windows users need WSL. | P2 | Open |
 | O9 | Configuration ships inside the jar, so a screen or rule change needs a full backend deploy | P1 | Open |
 | O10 | No Studio, JSON Schema, publish workflow, diff, rollback, simulation mode, rule builder or DMN decision audit | P2 | Open |
+| O11 | `application-deployed.yml` sat in `src/main/` instead of `src/main/resources/`, so the stage and prod profiles loaded none of its settings. | P0 | In progress |
 
 ## H. Documentation
 
