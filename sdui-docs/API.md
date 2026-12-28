@@ -50,8 +50,8 @@ Null fields are omitted.
 |---|---|---|
 | `SCREEN` | yes | Render `screen`. With `errors` the HTTP status is 422. |
 | `PROCESSING` | only with an async step | No screen yet. Call `/current` after `pollAfterMs`. |
-| `COMPLETED` | yes | The journey is finished |
-| `ERROR`, `REDIRECT` | no | Defined in the contract (the client handles `REDIRECT` with an allow-list) but not produced |
+| `COMPLETED` | yes | The journey is finished. `outcome` says `APPROVED` or `REJECTED`. || `ERROR` | yes, when a background job is dead-lettered | The journey cannot continue. Show `message`. |
+| `REDIRECT` | no | Defined in the contract (the client handles it with an allow-list) but not produced |
 
 `journey.stage` is the current user-task key, `PROCESSING` or `COMPLETED`.
 
