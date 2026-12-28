@@ -13,6 +13,8 @@ function load() {
         env,
         useMock: env === 'mock',
         apiUrl: import.meta.env.VITE_API_URL ?? '',
+        oidcAuthority: import.meta.env.VITE_OIDC_AUTHORITY ?? '',
+        oidcClientId: import.meta.env.VITE_OIDC_CLIENT_ID ?? 'sdui-web',
         defaultProduct: import.meta.env.VITE_DEFAULT_PRODUCT ?? 'PERSONAL_LOAN',
         locale: import.meta.env.VITE_LOCALE ?? 'en-IN',
     } as const;
