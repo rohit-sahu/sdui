@@ -6,6 +6,10 @@ import com.sdui.platform.api.Dto.FieldError;
 import com.sdui.platform.json.Jn;
 import com.sdui.platform.rules.Rules;
 import io.github.jamsesso.jsonlogic.JsonLogic;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -23,19 +27,28 @@ import org.springframework.stereotype.Component;
  * Levels 1-3 of the validation strategy, run again on the server for every submit:
  * field rules, cross-field JsonLogic rules, and async/remote validators.
  * It mirrors packages/sdui-react/src/validation/index.ts rule by rule.
+ *
+ * R4: email and phone components get a default format check when the screen has no explicit rule.
+ * R9: date, time and datetime values must parse, and minDate/maxDate compare real dates, not text.
+ * Not covered yet: a configured time zone for "today" (the server default zone is used).
  */
 @Component
 public class ServerValidator {
 
     private static final Logger log = LoggerFactory.getLogger(ServerValidator.class);
     private static final Pattern EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$");
+    private static final String DEFAULT_PHONE = "^\\+?[0-9]{7,15}$";
     private static final Set<String> NUMERIC_TYPES = Set.of("number", "currency", "slider");
     private static final Set<String> OPTION_TYPES = Set.of("dropdown", "radio", "multiselect", "checkboxGroup");
+    private static final Set<String> TEMPORAL_TYPES = Set.of("date", "time", "datetime");
 
     private static final ObjectNode DEFAULT_REQUIRED = message("validation.required", "This field is required");
     private static final ObjectNode DEFAULT_INVALID = message("validation.invalid", "This value is not valid");
     private static final ObjectNode INVALID_NUMBER = message("validation.number", "Enter a valid number");
     private static final ObjectNode INVALID_OPTION = message("validation.option", "Select one of the available options");
+    private static final ObjectNode INVALID_DATE = message("validation.datetime", "Enter a valid date or time");
+    private static final ObjectNode INVALID_EMAIL = message("validation.email", "Enter a valid email address");
+    private static final ObjectNode INVALID_PHONE = message("validation.phone", "Enter a valid phone number");
 
     private final Map<String, AsyncValidator> asyncValidators;
 
@@ -67,7 +80,7 @@ public class ServerValidator {
     }
 
     private JsonNode fieldError(JsonNode def, JsonNode value, Map<String, Object> data, JsonNode values) {
-        JsonNode rules = def.path("validations");
+        List<JsonNode> rules = effectiveRules(def);
         boolean empty = Jn.isEmpty(value);
         if (ComponentState.required(def, data) && empty) {
             for (JsonNode r : rules) {
@@ -99,11 +112,44 @@ public class ServerValidator {
         return null;
     }
 
-    /** Value must be numeric for numeric components and one of the static options for choice components. */
+    /** R4: the rules written on the screen, plus default format checks for email and phone components. */
+    private static List<JsonNode> effectiveRules(JsonNode def) {
+        List<JsonNode> out = new ArrayList<>();
+        def.path("validations").forEach(out::add);
+        String type = def.path("type").asText();
+        if ("email".equals(type) && !hasRule(out, "email")) {
+            out.add(implicit("email", INVALID_EMAIL));
+        }
+        if ("phone".equals(type) && !hasRule(out, "phone") && !hasRule(out, "pattern")) {
+            out.add(implicit("phone", INVALID_PHONE));
+        }
+        return out;
+    }
+
+    private static boolean hasRule(List<JsonNode> rules, String name) {
+        for (JsonNode r : rules) {
+            if (name.equals(r.path("rule").asText())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static JsonNode implicit(String rule, ObjectNode message) {
+        ObjectNode r = Jn.MAPPER.createObjectNode();
+        r.put("rule", rule);
+        r.set("message", message);
+        return r;
+    }
+
+    /** Value must be numeric for numeric components, a real date or time for temporal ones, and one of the static options for choice components. */
     private JsonNode typeError(JsonNode def, JsonNode v) {
         String type = def.path("type").asText();
         if (NUMERIC_TYPES.contains(type) && Double.isNaN(num(v))) {
             return INVALID_NUMBER;
+        }
+        if (TEMPORAL_TYPES.contains(type) && !validTemporal(type, v)) {
+            return INVALID_DATE;
         }
         JsonNode ds = def.path("dataSource");
         if (OPTION_TYPES.contains(type) && "static".equals(ds.path("type").asText())) {
@@ -124,6 +170,29 @@ public class ServerValidator {
         return null;
     }
 
+    /** R9: date is yyyy-MM-dd, time is HH:mm[:ss], datetime is yyyy-MM-ddTHH:mm[:ss] (what the browser inputs produce). */
+    private static boolean validTemporal(String type, JsonNode v) {
+        if (!v.isTextual()) {
+            return false;
+        }
+        String s = v.asText();
+        try {
+            if ("date".equals(type)) {
+                if (s.length() != 10) {
+                    return false;
+                }
+                LocalDate.parse(s);
+            } else if ("time".equals(type)) {
+                LocalTime.parse(s);
+            } else {
+                LocalDateTime.parse(s);
+            }
+            return true;
+        } catch (DateTimeParseException e) {
+            return false;
+        }
+    }
+
     private boolean check(String name, JsonNode rule, JsonNode v, boolean empty, Map<String, Object> data, JsonNode values) {
         final JsonNode rv = rule.get("value");
         return switch (name) {
@@ -133,9 +202,9 @@ public class ServerValidator {
             case "max" -> empty || num(v) <= num(rv);
             case "pattern" -> empty || find(rv == null ? null : rv.asText(), text(v));
             case "email" -> empty || EMAIL.matcher(text(v)).matches();
-            case "phone" -> empty || find(rv != null && rv.isTextual() ? rv.asText() : "^\\+?[0-9]{7,15}$", text(v));
-            case "minDate" -> empty || text(v).compareTo(Rules.resolveDate(rv == null ? null : rv.asText())) >= 0;
-            case "maxDate" -> empty || text(v).compareTo(Rules.resolveDate(rv == null ? null : rv.asText())) <= 0;
+            case "phone" -> empty || find(rv != null && rv.isTextual() ? rv.asText() : DEFAULT_PHONE, text(v));
+            case "minDate" -> empty || dateLimit(v, rv, true);
+            case "maxDate" -> empty || dateLimit(v, rv, false);
             case "minItems" -> size(v) >= num(rv);
             case "maxItems" -> size(v) <= num(rv);
             case "fileType" -> files(v).stream().allMatch(f -> matchesAccept(f, rv == null ? "" : rv.asText()));
@@ -146,11 +215,38 @@ public class ServerValidator {
         };
     }
 
+    /** R9: compares real dates. A malformed value or a missing/invalid limit is invalid (fail closed). */
+    private static boolean dateLimit(JsonNode v, JsonNode limit, boolean isMin) {
+        LocalDate value = parseDate(text(v));
+        LocalDate bound = parseDate(Rules.resolveDate(limit == null || limit.isNull() ? null : limit.asText()));
+        if (value == null) {
+            return false;
+        }
+        if (bound == null) {
+            log.warn("minDate/maxDate rule has a missing or invalid limit '{}'. The field is rejected. Fix the screen configuration.", limit);
+            return false;
+        }
+        return isMin ? !value.isBefore(bound) : !value.isAfter(bound);
+    }
+
+    /** Takes the date part (first 10 characters), so datetime values work too. Null when it is not a real date. */
+    private static LocalDate parseDate(String s) {
+        if (s == null || s.length() < 10) {
+            return null;
+        }
+        try {
+            return LocalDate.parse(s.substring(0, 10));
+        } catch (DateTimeParseException e) {
+            return null;
+        }
+    }
+
     /** R2: an unknown rule name is a configuration error. Fail closed instead of silently passing. */
     private static boolean unknownRule(String name) {
         log.error("Unknown validation rule '{}'. The field is rejected. Fix the screen configuration.", name);
         return false;
     }
+
     /** A custom rule that cannot be evaluated counts as INVALID (fail closed on the server). */
     private boolean custom(JsonNode rule, Map<String, Object> data) {
         JsonNode expr = rule.get("expr");
