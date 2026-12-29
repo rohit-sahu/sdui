@@ -144,7 +144,11 @@ vault_bootstrap() {
     status=$(vault_exec status -format=json 2>/dev/null || true)
     case "$status" in *'"initialized"'*) break ;; esac
     i=$((i + 1))
-    [ "$i" -le 60 ] || die "Vault did not answer. Check: ./start.sh $ENV_NAME logs vault"
+    if [ "$i" -gt 60 ]; then
+      "${COMPOSE[@]}" ps vault >&2 || true
+      "${COMPOSE[@]}" logs --tail=40 vault >&2 || true
+      die "Vault did not answer within 120 s. The last log lines are above."
+    fi
     sleep 2
   done
   case "$status" in
@@ -215,7 +219,9 @@ wait_ready() {
     i=$((i + 1))
     sleep 3
   done
-  warn "no answer after 270 s. Check: ./start.sh $ENV_NAME logs backend"
+  warn "no answer after 270 s. Status and the last backend log lines follow."
+  "${COMPOSE[@]}" ps >&2 || true
+  "${COMPOSE[@]}" logs --tail=40 backend >&2 || true
 }
 
 summary() {
@@ -234,7 +240,11 @@ do_up() {
   make_realm
   "${COMPOSE[@]}" up -d --build postgres vault
   vault_bootstrap
-  "${COMPOSE[@]}" up -d --build "$@"
+  if ! "${COMPOSE[@]}" up -d --build "$@"; then
+    "${COMPOSE[@]}" ps >&2 || true
+    "${COMPOSE[@]}" logs --tail=40 backend >&2 || true
+    die "a service did not start or did not become healthy. The last backend log lines are above. More: ./start.sh $ENV_NAME logs <service>"
+  fi
   wait_ready
   summary
 }

@@ -1,10 +1,11 @@
 # Vault server configuration (single node, integrated Raft storage). Unverified until it has been run once.
+# Storage is under /vault/file because the official image gives that folder to the vault user. /vault/data would be owned by root.
 # tls_disable is acceptable only on the private compose network. For anything else terminate TLS here or in front of Vault.
 ui            = false
 disable_mlock = true
 
 storage "raft" {
-  path    = "/vault/data"
+  path    = "/vault/file"
   node_id = "vault-1"
 }
 

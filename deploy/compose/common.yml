@@ -25,11 +25,14 @@ services:
     image: hashicorp/vault:1.18
     restart: unless-stopped
     command: ["server"]
+    cap_add:
+      - IPC_LOCK
     environment:
       VAULT_ADDR: http://127.0.0.1:8200
     volumes:
       - ./deploy/vault/vault.hcl:/vault/config/vault.hcl:ro
-      - vault-data:/vault/data
+      # /vault/file and /vault/logs exist in the image and belong to the vault user, so a new volume inherits that ownership.
+      - vault-raft:/vault/file
       - vault-logs:/vault/logs
     networks: [sdui]
     healthcheck:
@@ -41,5 +44,5 @@ services:
 
 volumes:
   pg:
-  vault-data:
+  vault-raft:
   vault-logs:

@@ -15,6 +15,11 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/sdui
       DB_USER: sdui
       DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is not set}
+      # Also set the standard Spring names, so the container uses PostgreSQL in every profile (the dev profile may default to H2).
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/sdui
+      SPRING_DATASOURCE_USERNAME: sdui
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is not set}
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
       SDUI_VAULT_ENABLED: "true"
       VAULT_ADDR: http://vault:8200
       VAULT_ROLE_ID: ${VAULT_ROLE_ID:-}
