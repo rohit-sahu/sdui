@@ -62,3 +62,25 @@ sdui:
     issuer-uri: ${SDUI_OIDC_ISSUER_URI:http://localhost:8180/realms/sdui}
     jwk-set-uri: ${SDUI_OIDC_JWK_SET_URI:}
     audience: ${SDUI_OIDC_AUDIENCE:sdui-api}
+  vault:
+    # D-3: self-hosted Vault. Off in development and tests, required in stage and prod (VaultGuard).
+    enabled: ${SDUI_VAULT_ENABLED:false}
+    addr: ${VAULT_ADDR:http://localhost:8200}
+    token: ${VAULT_TOKEN:}
+    role-id: ${VAULT_ROLE_ID:}
+    secret-id: ${VAULT_SECRET_ID:}
+    namespace: ${VAULT_NAMESPACE:}
+    kv-mount: secret
+    step-keys-path: sdui/step-token-keys
+    transit-mount: transit
+    transit-key: sdui-data
+    refresh-seconds: 300
+  # Replaceable adapters (D-2 D, D-4 C, D-6): "local" and "mock" are placeholders. Stage and prod refuse them unless allowed.
+  documents:
+    store: local
+  credit-bureau:
+    adapter: mock
+  otp:
+    provider: mock
+    mock-code: ${SDUI_OTP_MOCK_CODE:123456}
+  allow-mock-adapters: ${SDUI_ALLOW_MOCK_ADAPTERS:false}

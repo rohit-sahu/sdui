@@ -1,0 +1,18 @@
+# Frontend: static files behind nginx, which also proxies /api/ to the backend (same origin, no CORS).
+services:
+  web:
+    build:
+      context: ./sdui-platform
+      args:
+        VITE_OIDC_AUTHORITY: ${KEYCLOAK_PUBLIC_URL:?KEYCLOAK_PUBLIC_URL is not set}/realms/sdui
+        VITE_OIDC_CLIENT_ID: sdui-web
+    image: sdui-web:local
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      KEYCLOAK_ORIGIN: ${KEYCLOAK_PUBLIC_URL:?KEYCLOAK_PUBLIC_URL is not set}
+    ports:
+      - "${PUBLISH_ADDR:-127.0.0.1}:${WEB_PORT:-8081}:80"
+    networks: [sdui]

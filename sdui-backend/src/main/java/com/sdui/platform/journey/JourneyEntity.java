@@ -1,6 +1,8 @@
 package com.sdui.platform.journey;
 
+import com.sdui.platform.vault.EncryptedStringConverter;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -31,6 +33,7 @@ public class JourneyEntity {
     private String status;
 
     @Column(name = "data_json", nullable = false)
+    @Convert(converter = EncryptedStringConverter.class)   // S5: personal data is encrypted at rest when Vault is enabled
     private String dataJson;
 
     @Column(name = "history_json", nullable = false)

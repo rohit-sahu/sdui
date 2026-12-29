@@ -1,0 +1,23 @@
+name: compose
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        environment: [local, dev, stage, prod]
+    env:
+      WEB_PUBLIC_URL: https://app.example.test
+      KEYCLOAK_PUBLIC_URL: https://auth.example.test
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash -n start.sh
+      - run: ./start.sh ${{ matrix.environment }} config

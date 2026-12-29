@@ -54,8 +54,8 @@ baseline work (section B) is done.
 | S1 | No authentication or authorisation. A journey id (UUID) is the only access key. | P0 | In progress |
 | S2 | `GET /current` gives a fresh step token to anyone with the id. `/draft`, `/validate` and `/documents` need no token and no auth. | P0 | In progress |
 | S3 | No rate limiting on journey start, `/validate` or uploads. A future `CALL_API` handler could trigger SMS or email. | P0 | In progress |
-| S4 | Uploads have no malware scan, use local disk, have no per-journey quota or cleanup, and no endpoint to retrieve a file | P0 | Open |
-| S5 | Personal data is stored in clear text in `data_json` and in upload files | P0 | Open |
+| S4 | Uploads have no malware scan, use local disk, have no per-journey quota or cleanup, and no endpoint to retrieve a file | P0 | In progress |
+| S5 | Personal data is stored in clear text in `data_json` and in upload files | P0 | In progress |
 | S6 | `sensitive: true` only turns off browser autocomplete. The server returns sensitive values (for example the full PAN) in every response. | P0 | Open |
 | S7 | `Idempotency-Key` is ignored. The client builds it as `taskId:actionId`, which repeats on a retry after a 422, so persisting keys later would clash. | P1 | Open |
 | S8 | The default step-token secret is for development only. It has one key and no key id, so rotation is not smooth. | P0 | In progress |
@@ -64,8 +64,9 @@ baseline work (section B) is done.
 | S11 | No dependency, container or SBOM scanning | P1 | In progress |
 | S12 | Consent is a boolean only, with no text version, timestamp or source. A problem in regulated products. | P1 | Open |
 | S13 | The audit table has no actor, IP address or correlation id | P1 | In progress |
-| S14 | No step-up authentication (OTP) before a sensitive final submit | P1 | Open |
+| S14 | No step-up authentication (OTP) before a sensitive final submit | P1 | In progress |
 | S15 | The browser app keeps access tokens in sessionStorage, readable by any script on the page. A backend-for-frontend with an httpOnly cookie would avoid that. | P1 | Open |
+| S16 | Data keys cannot be rotated, and rows written before encryption stay plain text until they are written again. Uploaded files are not encrypted. | P1 | Open |
 
 ## D. Backend and flow
 
@@ -81,7 +82,7 @@ baseline work (section B) is done.
 | B8 | `COMPLETED` has no outcome, so the host app cannot tell approved from rejected | P1 | In progress |
 | B9 | No journey lifecycle: no expiry, abandon, cancel or reopen. No timers, reminders or session expiry. | P1 | Open |
 | B10 | No support or admin API (timeline, find a journey, retry a failed job). SQL only. | P1 | Open |
-| B11 | `CreditCheckDelegate`, `SubmitApplicationDelegate` and `PanVerifier` are placeholders. No connector framework, outbox or event publishing, and no hand-off to a core system. | P0 | Open |
+| B11 | `CreditCheckDelegate`, `SubmitApplicationDelegate` and `PanVerifier` are placeholders. No connector framework, outbox or event publishing, and no hand-off to a core system. | P0 | In progress |
 | B12 | JsonLogic rules are re-parsed on every evaluation. No benchmarks. | P2 | Open |
 | B13 | No parallel paths, loops, call activities, boundary events or candidate groups for back-office work | P2 | Open |
 | B14 | A submit is one transaction that includes service tasks, so a slow integration holds it. Delegates have no timeouts. | P1 | Open |
@@ -141,7 +142,8 @@ baseline work (section B) is done.
 | O10 | No Studio, JSON Schema, publish workflow, diff, rollback, simulation mode, rule builder or DMN decision audit | P2 | Open |
 | O11 | `application-deployed.yml` sat in `src/main/` instead of `src/main/resources/`, so the stage and prod profiles loaded none of its settings. | P0 | In progress |
 | O12 | DEPLOYMENT.md told operators to run with `SPRING_PROFILES_ACTIVE=postgres`. Only `prod`, `stage` or `deployed` load `application-deployed.yml` and enable SecretGuard, so a deployment as documented would use the development secret. | P0 | In progress |
-| O13 | Keycloak runs as one node without TLS, backups, HA or monitoring in the repository. The compose file and realm are unverified. | P0 | Open |
+| O13 | Keycloak runs as one node without TLS, backups, HA or monitoring in the repository. The compose file and realm are unverified. | P0 | In progress |
+| O14 | Vault and Keycloak run as single nodes without TLS, auto-unseal, backups or monitoring. The Vault unseal keys and root token are stored on the same host as Vault. The compose files and start.sh are unverified. | P0 | Open |
 
 ## H. Documentation
 

@@ -1,0 +1,61 @@
+# Keycloak (identity provider, decision D-1) with its own PostgreSQL. The realm file is generated per environment by start.sh.
+services:
+  keycloak-db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?KEYCLOAK_DB_PASSWORD is not set}
+    volumes:
+      - kcdb:/var/lib/postgresql/data
+    networks: [sdui]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak -d keycloak"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  keycloak:
+    build:
+      context: ./deploy/keycloak
+    image: sdui-keycloak:local
+    restart: unless-stopped
+    command: ["start", "--optimized", "--import-realm"]
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?KEYCLOAK_DB_PASSWORD is not set}
+      # The address browsers use (also the "iss" claim). TLS ends at your reverse proxy.
+      KC_HOSTNAME: ${KEYCLOAK_PUBLIC_URL:?KEYCLOAK_PUBLIC_URL is not set}
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+      KC_METRICS_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?KEYCLOAK_ADMIN_PASSWORD is not set}
+    volumes:
+      - ${KEYCLOAK_REALM_FILE:-/dev/null}:/opt/keycloak/data/import/realm-sdui.json:ro
+    ports:
+      # The management port 9000 is not published.
+      - "${PUBLISH_ADDR:-127.0.0.1}:${KEYCLOAK_PORT:-8180}:8080"
+    networks: [sdui]
+    healthcheck:
+      # The image has no curl, so the health endpoint of the management port is read with bash.
+      test:
+        - CMD-SHELL
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/9000
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+          grep -q '"status": "UP"' <&3
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+
+volumes:
+  kcdb:
